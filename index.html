@@ -1,0 +1,1512 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 協作工作流與治理架構圖｜從對話工具到可落地的工作系統</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap');
+
+  :root {
+    --bg-page: #F6F7F9;
+    --bg-card: #FFFFFF;
+    --border-card: #E2E6EE;
+    --text-main: #1E293B;
+    --text-sub: #64748B;
+    --text-muted: #94A3B8;
+
+    --col1-bg: #EFF6FF;
+    --col1-border: #BFDBFE;
+    --col1-badge: #2563EB;
+
+    --col2-bg: #ECFDF5;
+    --col2-border: #A7F3D0;
+    --col2-badge: #059669;
+
+    --col3-bg: #FFFBEB;
+    --col3-border: #FDE68A;
+    --col3-badge: #D97706;
+
+    --col4-bg: #F5F3FF;
+    --col4-border: #DDD6FE;
+    --col4-badge: #7C3AED;
+
+    --key-bg: #F1F5F9;
+    --key-text: #475569;
+    --key-hl-bg: #FEF08A;
+    --key-hl-border: #EAB308;
+    --key-hl-text: #854D0E;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg-page);
+    color: var(--text-main);
+    min-height: 100vh;
+    overflow-x: auto;
+  }
+
+  /* Header */
+  header {
+    background: #FFFFFF;
+    border-bottom: 1px solid #E2E8F0;
+    padding: 16px 28px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  .title-block h1 {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .title-pill {
+    font-size: 12px;
+    font-weight: 600;
+    background: #EEF2FF;
+    color: #4338CA;
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+
+  .title-block p {
+    font-size: 13px;
+    color: var(--text-sub);
+    margin-top: 4px;
+  }
+
+  /* Scenario Walkthrough Pills */
+  .scenario-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .scenario-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-sub);
+    margin-right: 2px;
+  }
+
+  .scenario-btn {
+    appearance: none;
+    border: 1px solid #CBD5E1;
+    background: #FFFFFF;
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 500;
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .scenario-btn:hover {
+    border-color: #94A3B8;
+    background: #F8FAFC;
+  }
+
+  .scenario-btn.active {
+    background: #EF4444;
+    border-color: #DC2626;
+    color: #FFFFFF;
+    box-shadow: 0 2px 8px rgba(239, 68, 68, 0.28);
+  }
+
+  .reset-btn {
+    border-style: dashed;
+    color: var(--text-sub);
+  }
+
+  /* Main Workspace */
+  .workspace {
+    display: grid;
+    grid-template-columns: minmax(980px, 1fr) 335px;
+    gap: 20px;
+    padding: 20px 24px 32px;
+    align-items: start;
+    max-width: 1680px;
+    margin: 0 auto;
+  }
+
+  /* Diagram Stage */
+  .stage-wrap {
+    position: relative;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  }
+
+  .columns-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 26px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .lane {
+    border-radius: 14px;
+    padding: 14px 12px 16px;
+    border: 1px solid transparent;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-height: 640px;
+  }
+
+  .lane-1 { background: var(--col1-bg); border-color: var(--col1-border); }
+  .lane-2 { background: var(--col2-bg); border-color: var(--col2-border); }
+  .lane-3 { background: var(--col3-bg); border-color: var(--col3-border); }
+  .lane-4 { background: var(--col4-bg); border-color: var(--col4-border); }
+
+  .lane-header {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 2px 4px 8px;
+    border-bottom: 1px dashed rgba(15, 23, 42, 0.1);
+  }
+
+  .lane-step {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .lane-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    color: #FFFFFF;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .lane-1 .lane-num { background: var(--col1-badge); }
+  .lane-2 .lane-num { background: var(--col2-badge); }
+  .lane-3 .lane-num { background: var(--col3-badge); }
+  .lane-4 .lane-num { background: var(--col4-badge); }
+
+  .lane-sub {
+    font-size: 11.5px;
+    color: var(--text-sub);
+    padding-left: 26px;
+  }
+
+  /* Entity Cards */
+  .card {
+    background: var(--bg-card);
+    border: 1.5px solid var(--border-card);
+    border-radius: 11px;
+    padding: 11px 12px;
+    cursor: pointer;
+    transition: opacity 0.22s ease, transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    position: relative;
+    user-select: none;
+  }
+
+  .card:hover {
+    transform: translateY(-1px);
+  }
+
+  .card.dimmed {
+    opacity: 0.22;
+    filter: grayscale(0.25);
+  }
+
+  .card.is-focus {
+    border-color: #EF4444;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.18), 0 8px 20px rgba(239, 68, 68, 0.14);
+    transform: translateY(-2px);
+    z-index: 6;
+  }
+
+  .card.is-connected {
+    border-color: #F59E0B;
+    box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.28), 0 6px 16px rgba(15, 23, 42, 0.08);
+    background: #FFFDF5;
+    z-index: 5;
+  }
+
+  .card.is-locked::after {
+    content: '📌 已鎖定';
+    position: absolute;
+    top: -9px;
+    right: 10px;
+    background: #EF4444;
+    color: #FFFFFF;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 999px;
+    box-shadow: 0 2px 6px rgba(239, 68, 68, 0.35);
+  }
+
+  .card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 5px;
+  }
+
+  .card-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text-main);
+    line-height: 1.3;
+  }
+
+  .card-count {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--text-sub);
+    background: #F1F5F9;
+    padding: 1px 6px;
+    border-radius: 5px;
+    white-space: nowrap;
+  }
+
+  .card-path {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+    word-break: break-all;
+  }
+
+  /* Key Rows inside Card */
+  .key-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    border-top: 1px solid #F1F5F9;
+    padding-top: 7px;
+  }
+
+  .key-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    color: var(--key-text);
+    padding: 3px 6px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    transition: all 0.2s ease;
+  }
+
+  .key-code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    font-weight: 700;
+    background: var(--key-bg);
+    color: #334155;
+    padding: 1px 5px;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+
+  .key-row.key-highlight {
+    background: var(--key-hl-bg);
+    border-color: var(--key-hl-border);
+    color: var(--key-hl-text);
+    font-weight: 700;
+    box-shadow: 0 1px 4px rgba(234, 179, 8, 0.25);
+  }
+
+  .key-row.key-highlight .key-code {
+    background: #EAB308;
+    color: #FFFFFF;
+  }
+
+  /* SVG Overlay */
+  .svg-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 4;
+    overflow: visible;
+  }
+
+  .edge-base {
+    fill: none;
+    stroke: #CBD5E1;
+    stroke-width: 1.5;
+    opacity: 0.35;
+    transition: opacity 0.2s ease;
+  }
+
+  .edge-base.dimmed {
+    opacity: 0.08;
+  }
+
+  .edge-glow-under {
+    fill: none;
+    stroke: rgba(239, 68, 68, 0.32);
+    stroke-width: 7;
+    stroke-linecap: round;
+    filter: blur(2.5px);
+  }
+
+  .edge-active {
+    fill: none;
+    stroke: #EF4444;
+    stroke-width: 2.6;
+    stroke-dasharray: 7 5;
+    stroke-linecap: round;
+    animation: dashFlow 0.85s linear infinite;
+  }
+
+  @keyframes dashFlow {
+    to { stroke-dashoffset: -24; }
+  }
+
+  .edge-pill-rect {
+    fill: #FFFFFF;
+    stroke: #FCA5A5;
+    stroke-width: 1.3;
+    filter: drop-shadow(0 2px 5px rgba(239, 68, 68, 0.16));
+  }
+
+  .edge-pill-text {
+    font-family: 'Noto Sans TC', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    fill: #B91C1C;
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+
+  /* Right Sidebar */
+  .sidebar {
+    position: sticky;
+    top: 86px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .panel {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 14px;
+    padding: 16px 18px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  }
+
+  .panel-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+    background: #FEE2E2;
+    color: #B91C1C;
+  }
+
+  .panel-badge.default-badge {
+    background: #EEF2FF;
+    color: #4338CA;
+  }
+
+  .panel h2 {
+    font-size: 16.5px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    line-height: 1.35;
+  }
+
+  .panel-desc {
+    font-size: 13px;
+    line-height: 1.65;
+    color: #334155;
+    margin-bottom: 12px;
+  }
+
+  .info-box {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+
+  .info-box-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--text-sub);
+    margin-bottom: 5px;
+  }
+
+  .info-box p, .info-box li {
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: #334155;
+  }
+
+  .info-box ul {
+    padding-left: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .conn-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #FEF9C3;
+    border: 1px solid #FDE047;
+    color: #854D0E;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 5px;
+    margin-right: 4px;
+  }
+
+  .tip-box {
+    background: #FFFBEB;
+    border: 1px solid #FDE68A;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: #92400E;
+  }
+
+  /* Legend Panel */
+  .legend-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text-main);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .legend-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 12px;
+    color: #475569;
+    line-height: 1.45;
+  }
+
+  .legend-swatch-yellow {
+    display: inline-block;
+    background: var(--key-hl-bg);
+    border: 1px solid var(--key-hl-border);
+    color: var(--key-hl-text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+
+  .legend-line-red {
+    width: 34px;
+    height: 0;
+    border-top: 2.5px dashed #EF4444;
+    filter: drop-shadow(0 0 3px rgba(239, 68, 68, 0.55));
+    flex-shrink: 0;
+  }
+
+  .legend-icon {
+    width: 34px;
+    text-align: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .stat-pill {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    padding: 8px 6px;
+    text-align: center;
+  }
+
+  .stat-num {
+    font-size: 15px;
+    font-weight: 700;
+    color: #1E293B;
+  }
+
+  .stat-label {
+    font-size: 10.5px;
+    color: var(--text-sub);
+    margin-top: 2px;
+  }
+
+  .lang-switch {
+    text-decoration: none;
+    border: 1px solid #CBD5E1;
+    background: #F8FAFC;
+    color: #334155;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 11px;
+    border-radius: 999px;
+    transition: all 0.18s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .lang-switch:hover {
+    border-color: #64748B;
+    background: #EEF2FF;
+    color: #4338CA;
+  }
+
+</style>
+</head>
+<body>
+
+<header>
+  <div class="title-block">
+    <h1>
+      🧭 AI 協作工作流與治理架構圖
+      <span class="title-pill">財務內控思維 × 多代理系統示範</span>
+    </h1>
+    <p>把 AI 從「單次聊天機器人」升級成有規則、有記憶、可交叉覆核、具備資安分流的工作系統｜滑鼠移至卡片查看連線（點擊鎖定）</p>
+  </div>
+  <div class="scenario-bar">
+    <span class="scenario-label">情境流程示範：</span>
+    <button class="scenario-btn" data-scenario="startup">🛡️ 啟動與喚醒</button>
+    <button class="scenario-btn" data-scenario="deliver">📊 產出正式報告</button>
+    <button class="scenario-btn" data-scenario="govern">💡 錯誤修正與升級</button>
+    <button class="scenario-btn" data-scenario="security">🔒 資安分流與備份</button>
+    <button class="scenario-btn reset-btn" id="btnReset">↺ 恢復全覽</button>
+    <a class="lang-switch" href="./en.html">🌐 EN</a>
+  </div>
+</header>
+
+<main class="workspace">
+  <!-- Interactive Diagram Area -->
+  <section class="stage-wrap" id="stageWrap">
+    <svg class="svg-layer" id="svgLayer"></svg>
+
+    <div class="columns-grid">
+      <!-- Column 1: 治理規則與統一入口 -->
+      <div class="lane lane-1">
+        <div class="lane-header">
+          <div class="lane-step"><span class="lane-num">1</span> 治理規則與入口</div>
+          <div class="lane-sub">開工前必讀的「制度與權限層」</div>
+        </div>
+
+        <article class="card" data-id="multi_agent_entry">
+          <div class="card-top">
+            <div class="card-title">多 AI 代理統一入口</div>
+            <span class="card-count">跨工具共用</span>
+          </div>
+          <div class="card-path">Claude Code / Codex / Antigravity</div>
+          <div class="key-list">
+            <div class="key-row" data-key="K01"><span class="key-code">K01</span>指向單一規則正本</div>
+            <div class="key-row" data-key="K04"><span class="key-code">K04</span>共用標準 SOP 庫</div>
+            <div class="key-row" data-key="K08"><span class="key-code">K08</span>多代理協作派工</div>
+          </div>
+        </article>
+
+        <article class="card" data-id="governance_rules">
+          <div class="card-top">
+            <div class="card-title">核心治理手冊</div>
+            <span class="card-count">規則正本</span>
+          </div>
+          <div class="card-path">AGENTS.md (Single Source of Truth)</div>
+          <div class="key-list">
+            <div class="key-row" data-key="K01"><span class="key-code">K01</span>角色・品質・檔案路由</div>
+            <div class="key-row" data-key="K02"><span class="key-code">K02</span>開場強制載入記憶</div>
+            <div class="key-row" data-key="K03"><span class="key-code">K03</span>載入業務背景規範</div>
+            <div class="key-row" data-key="K06"><span class="key-code">K06</span>高風險紅線與攔截</div>
+            <div class="key-row" data-key="K10"><span class="key-code">K10</span>資料分級與備份規範</div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Column 2: 分層知識與長期記憶 -->
+      <div class="lane lane-2">
+        <div class="lane-header">
+          <div class="lane-step"><span class="lane-num">2</span> 分層知識與記憶</div>
+          <div class="lane-sub">解決 AI「關視窗就失憶」的架構</div>
+        </div>
+
+        <article class="card" data-id="memory_index">
+          <div class="card-top">
+            <div class="card-title">精簡決策記憶目錄</div>
+            <span class="card-count">索引層</span>
+          </div>
+          <div class="card-path">memory/MEMORY.md</div>
+          <div class="key-list">
+            <div class="key-row" data-key="K02"><span class="key-code">K02</span>每條一行高密度結論</div>
+            <div class="key-row" data-key="K02B"><span class="key-code">K02B</span>按需展開領域詳情</div>
+            <div class="key-row" data-key="K06"><span class="key-code">K06</span>新規則即時同步</div>
+          </div>
+        </article>
+
+        <article class="card" data-id="topic_kb">
+          <div class="card-top">
+            <div class="card-title">領域主題知識庫</div>
+            <span class="card-count">分科存放</span>
+          </div>
+          <div class="card-path">memory/topics/</div>
+          <div class="key-list">
+            <div class="key-row" data-key="K02B"><span class="key-code">K02B</span>業務脈絡與歷史決策</div>
+            <div class="key-row" data-key="K05"><span class="key-code">K05</span>本機工具與環境清單</div>
+          </div>
+        </article>
+
+        <article class="card" data-id="context_profile">
+          <div class="card-top">
+            <div class="card-title">業務背景與專案索引</div>
+            <span class="card-count">核心脈絡</span>
+          </div>
+          <div class="card-path">knowledge/ (Profile・Repos)</div>
+          <div class="key-list">
+            <div class="key-row" data-key="K03"><span class="key-code">K03</span>交付標準與專案路徑</div>
+            <div class="key-row" data-key="K10"><span class="key-code">K10</span>敏感資料本機隔離</div>
+          </div>
+        </article>
+
+        <article class="card" data-id="lessons_log">
+          <div class="card-top">
+            <div class="card-title">動態錯題本與經驗簿</div>
+            <span class="card-count">持續優化</span>
+          </div>
+          <div class="card-path">memory/LESSONS_LEARNED.md</div>
+          <div class="key-list">
+            <div class="key-row" data-key="K06"><span class="key-code">K06</span>錯誤→正確→根因紀錄</div>
+            <div class="key-row" data-key="K09"><span class="key-code">K09</span>收工同步更新經驗</div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Column 3: 標準化 SOP 與協作引擎 -->
+      <div class="lane lane-3">
+        <div class="lane-header">
+          <div class="lane-step"><span class="lane-num">3</span> 標準 SOP 與執行</div>
+          <div class="lane-sub">把重複工作封裝成可複製流程</div>
+        </div>
+
+        <article class="card" data-id="skills_sop">
+          <div class="card-top">
+            <div class="card-title">模組化工作流 (Skills)</div>
+            <span class="card-count">標準 SOP</span>
+          </div>
+          <div class="card-path">skills/ (文件・報告・會議・驗證)</div>
+          <div class="key-list">
+            <div class="key-row" data-key="K04"><span class="key-code">K04</span>明確觸發與執行步驟</div>
+            <div class="key-row" data-key="K07"><span class="key-code">K07</span>調用範本與排版準則</div>
+            <div class="key-row" data-key="K08"><span class="key-code">K08</span>啟動多代理審查流程</div>
+          </div>
+        </article>
+
+        <article class="card" data-id="automation_tools">
+          <div class="card-top">
+            <div class="card-title">可重用自動化腳本</div>
+            <span class="card-count">效率工具</span>
+          </div>
+          <div class="card-path">tools/ (轉檔・語音轉錄・備份)</div>
+          <div class="key-list">
+            <div class="key-row" data-key="K05"><span class="key-code">K05</span>轉檔・語音轉錄・備份</div>
+            <div class="key-row" data-key="K07B"><span class="key-code">K07B</span>自動化產出進工作區</div>
+          </div>
+        </article>
+
+        <article class="card" data-id="templates_ref">
+          <div class="card-top">
+            <div class="card-title">範本與品質標準庫</div>
+            <span class="card-count">參考基準</span>
+          </div>
+          <div class="card-path">reference/ (Templates・Standards)</div>
+          <div class="key-list">
+            <div class="key-row" data-key="K07"><span class="key-code">K07</span>差異分析・提示詞小抄・書信指南</div>
+            <div class="key-row" data-key="K07B"><span class="key-code">K07B</span>設計規範與研究資料庫</div>
+            <div class="key-row" data-key="K10"><span class="key-code">K10</span>定期異地備份歸檔</div>
+          </div>
+        </article>
+
+        <article class="card" data-id="cross_review">
+          <div class="card-top">
+            <div class="card-title">多代理交叉覆核機制</div>
+            <span class="card-count">內控覆核</span>
+          </div>
+          <div class="card-path">skills/ai-duo（交叉覆核）</div>
+          <div class="key-list">
+            <div class="key-row" data-key="K08"><span class="key-code">K08</span>單一寫入＋唯讀審查</div>
+            <div class="key-row" data-key="K07B"><span class="key-code">K07B</span>附證據驗收後交付</div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Column 4: 交付產出、軌跡與資安分流 -->
+      <div class="lane lane-4">
+        <div class="lane-header">
+          <div class="lane-step"><span class="lane-num">4</span> 交付、軌跡與資安</div>
+          <div class="lane-sub">確保可追溯、可交接、不外洩</div>
+        </div>
+
+        <article class="card" data-id="workspace_out">
+          <div class="card-top">
+            <div class="card-title">草稿・專案・封存區</div>
+            <span class="card-count">版本分流</span>
+          </div>
+          <div class="card-path">workspace/ (drafts・projects・archive)</div>
+          <div class="key-list">
+            <div class="key-row" data-key="K07B"><span class="key-code">K07B</span>標準命名與成品落點</div>
+            <div class="key-row" data-key="K09"><span class="key-code">K09</span>交付後寫入工作軌跡</div>
+            <div class="key-row" data-key="K11"><span class="key-code">K11</span>納入知識地圖導航</div>
+          </div>
+        </article>
+
+        <article class="card" data-id="audit_log">
+          <div class="card-top">
+            <div class="card-title">每日工作軌跡日誌</div>
+            <span class="card-count">進度追溯</span>
+          </div>
+          <div class="card-path">memory/daily/YYYY-MM-DD.md</div>
+          <div class="key-list">
+            <div class="key-row" data-key="K09"><span class="key-code">K09</span>摘要・改動・待辦交接</div>
+            <div class="key-row" data-key="K11"><span class="key-code">K11</span>串接時間軸檢索</div>
+          </div>
+        </article>
+
+        <article class="card" data-id="knowledge_map">
+          <div class="card-top">
+            <div class="card-title">雙向連結知識地圖</div>
+            <span class="card-count">結構導航</span>
+          </div>
+          <div class="card-path">maps/ (Index &amp; Topic Maps)</div>
+          <div class="key-list">
+            <div class="key-row" data-key="K11"><span class="key-code">K11</span>[[雙向連結]] 跨專案檢索</div>
+          </div>
+        </article>
+
+        <article class="card" data-id="security_backup">
+          <div class="card-top">
+            <div class="card-title">資安分流與雲端備份</div>
+            <span class="card-count">合規保存</span>
+          </div>
+          <div class="card-path">Private Git Repo &amp; Local Isolation</div>
+          <div class="key-list">
+            <div class="key-row" data-key="K10"><span class="key-code">K10</span>規則上私有庫・機密留本機</div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Right Sidebar -->
+  <aside class="sidebar">
+    <div class="panel" id="detailPanel">
+      <span class="panel-badge default-badge">系統概要・設計理念</span>
+      <h2>用「財務內控與 SOP 思維」管理 AI 工作流</h2>
+      <p class="panel-desc">
+        這張架構圖展示如何把多個 AI 工具整合成一套<strong>可落地、可覆核、可追溯</strong>的工作系統，解決一般使用 AI 時常見的三大痛點：<strong>每次重講背景、品質不穩定、機密資料外洩風險</strong>。
+      </p>
+
+      <div class="stats-row">
+        <div class="stat-pill">
+          <div class="stat-num">4 層</div>
+          <div class="stat-label">端到端流程</div>
+        </div>
+        <div class="stat-pill">
+          <div class="stat-num">雙重</div>
+          <div class="stat-label">交叉覆核控管</div>
+        </div>
+        <div class="stat-pill">
+          <div class="stat-num">分級</div>
+          <div class="stat-label">機密本機隔離</div>
+        </div>
+      </div>
+
+      <div class="info-box" style="margin-top: 12px;">
+        <div class="info-box-title">💡 如何操作這張互動架構圖</div>
+        <ul>
+          <li><strong>滑鼠移到任何一張卡片</strong>：無關模組自動淡化，只留下直接關聯與<strong>發光紅虛線</strong>。</li>
+          <li><strong>對照亮黃色編號（如 K01、K08）</strong>：相同編號同步亮起，清楚標示資料與規則的串接點。</li>
+          <li><strong>點擊卡片可鎖定畫面</strong>，方便細讀右側說明；再點一次或點空白處即可解鎖。</li>
+        </ul>
+      </div>
+
+      <div class="tip-box">
+        👆 推薦直接點上方<strong>「情境流程示範」</strong>按鈕，實際看一次從啟動、產出報告、錯誤升級到資安分流的完整運作路線。
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="legend-title">📖 圖例說明</div>
+      <div class="legend-list">
+        <div class="legend-item">
+          <span class="legend-swatch-yellow">K08</span>
+          <span><strong>亮黃色編號</strong>＝兩張卡片共用的串接鍵，代表彼此靠這條規則或資料流相連</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-line-red"></span>
+          <span><strong>發光紅虛線</strong>＝目前檢視的流向，線上標籤以白話說明關聯目的</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-icon">🖱️</span>
+          <span><strong>純前端單檔互動頁</strong>，離線即可瀏覽，不連接任何外部資料庫</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<script>
+const NODES = {
+  multi_agent_entry: {
+    title: '多 AI 代理統一入口',
+    badge: '第 1 層・制度與入口',
+    path: 'Multi-Agent Unified Entry (Claude Code / Codex / Antigravity)',
+    summary: '不同 AI 工具各有所長（長文規劃、程式執行、視覺與研究分析）。透過統一入口設定，讓所有代理一啟動就指向同一份規則正本與同一套 SOP，避免跨工具協作時標準不一。',
+    analogy: '就像跨職能小團隊共用同一間辦公室的制度與檔案室，換人接手也不會斷層。',
+    contents: [
+      '各 AI 工具透過全域設定檔指向同一份核心治理手冊',
+      '共用同一套標準化工作流（Skills），改一次全部同步生效',
+      '高風險指令設有自動化攔截掛勾（Hooks），防止誤刪或未授權動作'
+    ],
+    tip: '不綁死單一 AI 廠商：底層知識與 SOP 留在開放純文字格式，隨時可切換或新增更強的模型。'
+  },
+  governance_rules: {
+    title: '核心治理手冊',
+    badge: '第 1 層・單一真相來源',
+    path: 'AGENTS.md (Single Source of Truth)',
+    summary: '整套系統的最高作業規範：明確定義溝通語氣、檔案歸檔路由、交付驗證格式（必須附證據才算完成），以及由歷史錯誤升級而成的 NEVER / ALWAYS 永久紅線清單。',
+    analogy: '就像企業的「內控政策與權責表」，確保 AI 不會憑推測交差。',
+    contents: [
+      '資料路由表：明確規定草稿、正式專案、範本、日誌各自的歸檔位置',
+      '交付回報制：強制標示完成／有疑慮／缺資料／卡關，並附上實測證據',
+      '權限控管：對外寄信、發布、刪除資料夾等不可逆動作，一律須人工核准'
+    ],
+    tip: '把「不能憑推測當事實」寫成硬規則，降低 AI 在專業分析與報表核對中的幻覺風險。'
+  },
+  memory_index: {
+    title: '精簡決策記憶目錄',
+    badge: '第 2 層・記憶索引',
+    path: 'memory/MEMORY.md',
+    summary: '採用「目錄＋詳情」兩層架構：目錄層每條偏好與決策只濃縮成一行結論，控制在輕量字數內，讓每次新對話開局幾秒內就能載入關鍵共識，不浪費上下文空間。',
+    analogy: '就像高階主管的「一頁式重點摘要」，先看目錄，有需要再翻附錄。',
+    contents: [
+      '記錄跨專案通用的作業偏好、格式要求與工具選擇原則',
+      '開新對話自動或主動載入，減少每次重複說明背景的摩擦',
+      '發現新偏好或流程調整時即時補入一行結論，保持記憶新鮮度'
+    ],
+    tip: '分層設計避免記憶檔越長越慢，兼顧回應速度與長期準確度。'
+  },
+  topic_kb: {
+    title: '領域主題知識庫',
+    badge: '第 2 層・分科詳情',
+    path: 'memory/topics/',
+    summary: '將完整的業務脈絡、專案歷史決策與本機環境參數依領域分檔管理。只有當任務涉及該領域時才按需讀取，確保 AI 專注在當前問題。',
+    analogy: '就像依部門分類的活頁夾，處理哪個業務就只抽那一冊出來看。',
+    contents: [
+      '依業務主題切分，保留完整來龍去脈與決策依據',
+      '內含環境速查表：記錄本機已驗證工具路徑與版本，減少排查時間',
+      '與精簡目錄雙向對應，隨時可從一行結論追回完整背景'
+    ],
+    tip: '按需載入（On-Demand Loading）是讓 AI 系統長期擴充卻不失控的關鍵設計。'
+  },
+  context_profile: {
+    title: '業務背景與專案索引',
+    badge: '第 2 層・核心脈絡',
+    path: 'knowledge/ (Profile & Project Registry)',
+    summary: '集中維護角色定位、品質交付標準與跨專案路徑快查表；同時嚴格區分「一般背景」與「高度敏感資料」，確保機密資訊只存在本機不外流。',
+    analogy: '就像分級上鎖的檔案櫃：公開名片與機密資料明確分層。',
+    contents: [
+      '核心名片：讓 AI 一開局就理解專業角色與交付品質門檻',
+      '專案路徑索引：跨多個資料夾與工作區時，一秒定位正確專案',
+      '敏感背景檔列入 .gitignore 隔離名單，絕不進入雲端同步'
+    ],
+    tip: '先做好資料分級，才能安心把 AI 導入日常高價值工作。'
+  },
+  lessons_log: {
+    title: '動態錯題本與經驗簿',
+    badge: '第 2 層・持續進化',
+    path: 'memory/LESSONS_LEARNED.md',
+    summary: '記錄每次實務踩坑與人工糾正，固定以「錯誤做法 → 正確做法 → 根因」三段式留存。若同類型錯誤發生達 2 次以上，依規則升級寫入核心治理手冊的 NEVER 清單。',
+    analogy: '就像內稽缺失追蹤表，把偶發失誤轉化成永久制度防線。',
+    contents: [
+      '將人工回饋結構化沉澱，避免不同次對話反覆踩同一個坑',
+      '建立「單次紀錄 → 重複升級紅線」的閉環治理機制',
+      '跨 AI 代理共享同一份錯題本，一位踩坑、全體受惠'
+    ],
+    tip: '系統的價值不在第一天多完美，而在每週使用後自動變得更穩、更準。'
+  },
+  skills_sop: {
+    title: '模組化工作流 (Skills)',
+    badge: '第 3 層・標準 SOP',
+    path: 'skills/ (Reusable Workflow Modules)',
+    summary: '將重複發生的高價值工作封裝成獨立模組（Skill），包含明確的適用範圍、不適用邊界、標準執行步驟與驗收清單，讓 AI 每次產出維持一致水準。',
+    analogy: '就像標準作業手冊（SOP），下達簡短指令即可啟動整套嚴謹流程。',
+    contents: [
+      '涵蓋正式繁中文件排版檢查、會議紀錄整理、視覺化決策報告等工作流',
+      '內建「交付驗證 Skill」：重要數字與外部操作強制附實測證據',
+      '依「重複 3 次以上才封裝」原則長出來，實用不流於形式'
+    ],
+    tip: '把專業判斷拆解成可執行的 Skill，才是從「問 AI」跨越到「管理 AI」的分水嶺。'
+  },
+  automation_tools: {
+    title: '可重用自動化腳本',
+    badge: '第 3 層・確定性工具',
+    path: 'tools/ (Deterministic Scripts)',
+    summary: 'AI 擅長推理與整理，但格式轉換、批次核對與檔案解析交給程式碼更精準穩定。這裡集中存放經實測可重複呼叫的本機腳本，兼顧效率與準確。',
+    analogy: '就像財務部門的自動化巨集與檢核表，固定規則交給程式跑最快最準。',
+    contents: [
+      '支援 Markdown 轉 Word、本機語音轉錄、Notion 定期備份等腳本',
+      '支援本機離線語音轉錄，敏感會議不需上傳外部雲端服務',
+      '腳本經測試驗證後才移入正式工具箱，與一次性實驗區分開'
+    ],
+    tip: '「AI 負責判斷與組裝＋確定性腳本負責精準執行」是最穩健的企業級組合。'
+  },
+  templates_ref: {
+    title: '範本與品質標準庫',
+    badge: '第 3 層・參考基準',
+    path: 'reference/ (Templates・Style Guides)',
+    summary: '集中存放歷來驗證過的高品質範本、正式書信口吻指南、視覺與排版規範，以及結構化研究資料。AI 撰寫正式產出前必須先對齊基準，而不是憑空發揮。',
+    analogy: '就像企業的標準表單與品牌手冊，確保每份對外文件水準一致。',
+    contents: [
+      '差異分析做法、提示詞小抄，以及從本人實際寄件整理出的英文書信口吻指南：讓 AI 寫的信用詞精準、貼近個人語氣',
+      '通用模板與去識別化 SOP：可快速套用到新專案與跨部門協作',
+      '外部雲端筆記定期自動備份至此，保有完整離線副本'
+    ],
+    tip: '好的範本庫比寫一百行複雜提示詞更有效，直接決定輸出品質的下限。'
+  },
+  cross_review: {
+    title: '多代理交叉覆核機制',
+    badge: '第 3 層・職能分工內控',
+    path: 'skills/ai-duo（交叉覆核）',
+    summary: '借鏡財務「製表與覆核分離」的內控原則：面對重要報告、關鍵文件或複雜分析，由一位 AI 擔任單一寫入者產出，再呼叫另一位 AI 以獨立唯讀視角挑錯與覆核。',
+    analogy: '就像重要報表一定有「經辦編製＋主管／另一模型覆核」，不自己改自己審。',
+    contents: [
+      '嚴格落實單一寫入者原則，避免多代理同時修改造成版本衝突',
+      '審查者以唯讀權限檢視邏輯漏洞、數據一致性與遺漏風險',
+      '保留完整工單與審查意見，高風險決策最終仍由人工拍板'
+    ],
+    tip: '引入交叉覆核後，能在交付前主動攔截大部分邏輯跳躍與過度推論。'
+  },
+  workspace_out: {
+    title: '草稿・專案・封存區',
+    badge: '第 4 層・交付管理',
+    path: 'workspace/ (drafts・projects・archive)',
+    summary: '所有工作產出依生命週期清楚分為草稿、進行中專案與結案封存三區，統一採「日期＋主題」命名規則，確保每個階段的成品都能秒速找回。',
+    analogy: '就像井然有序的辦公桌面：待審草稿、進行中案件、已結案卷宗各歸其位。',
+    contents: [
+      'drafts/：長篇草稿與修改版本，保留修訂軌跡不直接覆蓋舊版',
+      'projects/：進行中專案的完整檔案與互動式報告（例如本頁）',
+      'archive/：已完成專案定期封存，維持工作區清爽高效'
+    ],
+    tip: '明確的歸檔規範讓 AI 永遠知道成品該放哪裡，不會把電腦存得一團亂。'
+  },
+  audit_log: {
+    title: '每日工作軌跡日誌',
+    badge: '第 4 層・稽核與交接',
+    path: 'memory/daily/YYYY-MM-DD.md',
+    summary: '收工時整理當日進度摘要、實際改動檔案與下一步待辦，形成可回溯的工作軌跡；隔天再開新對話也能無縫接手。',
+    analogy: '就像每日工作交接日誌，專案再多也不怕中斷忘記做到哪裡。',
+    contents: [
+      '記錄當日完成事項、決策依據與待追蹤項目',
+      '若過程中有新踩坑或流程優化，同步觸發更新經驗簿',
+      '搭配時間軸地圖，快速回顧週／月度成果'
+    ],
+    tip: '留下結構化工作軌跡，是把零散對話轉化為長期組織資產的關鍵。'
+  },
+  knowledge_map: {
+    title: '雙向連結知識地圖',
+    badge: '第 4 層・知識圖譜',
+    path: 'maps/ (Obsidian Knowledge Graph)',
+    summary: '透過純文字 Markdown 與雙向連結，將所有專案、研究與日誌串成可視化的主題地圖，既方便人類視覺化檢索，也讓 AI 能順藤摸瓜找到關聯脈絡。',
+    analogy: '就像整棟大樓的樓層導覽圖，一眼掌握所有知識資產的位置與關聯。',
+    contents: [
+      '一張總地圖串接各領域子地圖，跨專案查找不必靠記憶翻資料夾',
+      '採用開放 Markdown 格式，零廠商鎖定、長期可攜帶',
+      '同時服務「人眼瀏覽」與「AI 語意檢索」兩種使用場景'
+    ],
+    tip: '檔案系統本身就是資料庫，不需要昂貴複雜的專有軟體也能做到高度結構化。'
+  },
+  security_backup: {
+    title: '資安分流與雲端備份',
+    badge: '第 4 層・合規與保護',
+    path: 'Private Git Version Control + Local Isolation',
+    summary: '以「最小暴露原則」做資料分流：通用規則、SOP 與一般筆記經版本控管備份至私有庫；公司機密、金鑰、密碼與超大檔一律留在本地隔離，提交前依規則逐項掃描把關。',
+    analogy: '就像把「制度手冊放保險箱備份、機密原件鎖在本地金庫絕不外帶」。',
+    contents: [
+      '敏感背景檔與機密資料夾由 .gitignore 強制排除，杜絕誤傳風險',
+      '備份前逐項檢查待提交清單，禁止整包盲傳，並掃描金鑰與大檔',
+      '具備完整版本歷史，任何大量修改前先建立本地還原點'
+    ],
+    tip: '企業導入 AI 最在意資安與合規——這套分流機制直接從底層架構把風險關在門外。'
+  }
+};
+
+const EDGES = [
+  { from: 'multi_agent_entry', to: 'governance_rules', key: 'K01', label: '引入規則正本' },
+  { from: 'multi_agent_entry', to: 'skills_sop', key: 'K04', label: '跨代理共用 SOP' },
+  { from: 'multi_agent_entry', to: 'cross_review', key: 'K08', label: '分工派工審查' },
+
+  { from: 'governance_rules', to: 'memory_index', key: 'K02', label: '開場載入目錄' },
+  { from: 'governance_rules', to: 'context_profile', key: 'K03', label: '對齊角色標準' },
+  { from: 'governance_rules', to: 'lessons_log', key: 'K06', label: '重複錯升級紅線' },
+  { from: 'governance_rules', to: 'security_backup', key: 'K10', label: '備份前資安掃描' },
+
+  { from: 'memory_index', to: 'topic_kb', key: 'K02B', label: '按需展開詳情' },
+  { from: 'memory_index', to: 'lessons_log', key: 'K06', label: '新經驗即時同步' },
+  { from: 'topic_kb', to: 'automation_tools', key: 'K05', label: '核對本機工具' },
+
+  { from: 'context_profile', to: 'security_backup', key: 'K10', label: '機密排除不上雲' },
+  { from: 'lessons_log', to: 'audit_log', key: 'K09', label: '收工同步回寫' },
+
+  { from: 'skills_sop', to: 'templates_ref', key: 'K07', label: '動筆前對齊範本' },
+  { from: 'skills_sop', to: 'cross_review', key: 'K08', label: '觸發雙代理覆核' },
+
+  { from: 'automation_tools', to: 'workspace_out', key: 'K07B', label: '腳本自動產出' },
+  { from: 'templates_ref', to: 'workspace_out', key: 'K07B', label: '套標準交付成品' },
+  { from: 'templates_ref', to: 'security_backup', key: 'K10', label: '定期備份歸檔' },
+  { from: 'cross_review', to: 'workspace_out', key: 'K07B', label: '附證據驗收交付' },
+
+  { from: 'workspace_out', to: 'audit_log', key: 'K09', label: '留下工作軌跡' },
+  { from: 'workspace_out', to: 'knowledge_map', key: 'K11', label: '納入主題導航' },
+  { from: 'audit_log', to: 'knowledge_map', key: 'K11', label: '串接時間軸檢索' }
+];
+
+const SCENARIOS = {
+  startup: {
+    badge: '情境示範 1・啟動與喚醒',
+    title: '🛡️ 開新任務時，如何 3 秒建立完整上下文',
+    desc: '一般聊天機器人每次重開都要重頭解釋背景；在這套架構下，不管啟動哪一個 AI 工具，都會沿這條路線自動對齊規則與歷史脈絡。',
+    nodes: ['multi_agent_entry', 'governance_rules', 'memory_index', 'context_profile', 'topic_kb'],
+    keys: ['K01', 'K02', 'K03', 'K02B'],
+    steps: [
+      '入口層先讀取核心治理手冊（K01），鎖定品質標準、溝通風格與安全紅線。',
+      '接著載入精簡記憶目錄（K02）與角色背景（K03），開局即懂業務語境。',
+      '遇到特定領域任務時，再按需翻開領域主題知識庫（K02B）讀取完整細節。'
+    ],
+    tip: '效果：減少重複溝通成本，確保跨日、跨工具的輸出標準一致。'
+  },
+  deliver: {
+    badge: '情境示範 2・產出正式報告',
+    title: '📊 從需求到交付：SOP＋範本對齊＋交叉覆核',
+    desc: '面對需要對外或向上呈報的重要交付物，不靠單次對話賭運氣，而是走標準化 SOP 並經過獨立審查把關。',
+    nodes: ['multi_agent_entry', 'skills_sop', 'templates_ref', 'cross_review', 'workspace_out', 'audit_log'],
+    keys: ['K04', 'K07', 'K08', 'K07B', 'K09'],
+    steps: [
+      '呼叫對應的標準化工作流 Skill（K04），先向範本與品質標準庫（K07）對齊結構與語氣。',
+      '關鍵分析啟動多代理交叉覆核（K08）：由單一寫入者製表、另一位唯讀代理挑錯並核對證據。',
+      '驗收通過後歸檔至專案工作區（K07B），並依規則寫入每日工作軌跡日誌（K09）備查。'
+    ],
+    tip: '效果：把「製表與覆核分離」的財務內控概念搬進 AI 工作流，降低幻覺與漏項風險。'
+  },
+  govern: {
+    badge: '情境示範 3・錯誤修正與升級',
+    title: '💡 錯題沉澱機制：如何讓 AI 越用越精準',
+    desc: '每一次人工糾正都不會隨著對話關閉而消失，而是透過閉環回饋機制沉澱成制度。',
+    nodes: ['governance_rules', 'memory_index', 'topic_kb', 'lessons_log', 'audit_log'],
+    keys: ['K02', 'K02B', 'K06', 'K09'],
+    steps: [
+      '發現失誤時，立刻以「錯誤→正確→根因」寫入錯題本與對應主題知識庫（K06、K02B）。',
+      '同步在精簡記憶目錄補上一行結論（K02），確保所有代理下次開工就看見。',
+      '若同類錯誤重複出現 2 次以上，直接升級為核心治理手冊的 NEVER 永久紅線！'
+    ],
+    tip: '效果：把個人管理經驗轉化為可累積的系統資產，錯誤率隨使用時間持續下降。'
+  },
+  security: {
+    badge: '情境示範 4・資安分流與備份',
+    title: '🔒 敏感資料不出門：分級隔離與安全備份',
+    desc: '面對企業最在意的資訊安全問題，架構從底層明確切分「可版本控管的制度資產」與「絕不上雲的敏感資料」。',
+    nodes: ['governance_rules', 'context_profile', 'templates_ref', 'security_backup'],
+    keys: ['K10'],
+    steps: [
+      '依據核心治理手冊的資安規範（K10），所有提交動作前必須逐項檢查清單並掃描金鑰／大檔。',
+      '業務敏感與機密資料夾透過規則強制隔離於本機（.gitignore），絕不進入雲端同步。',
+      '僅將去識別化的規則、SOP、範本與工具備份至私有版本庫，兼顧災難復原與資料安全。'
+    ],
+    tip: '效果：兼顧高效率協作與資安合規，這套架構可作為導入團隊的參考。'
+  }
+};
+
+const stageWrap = document.getElementById('stageWrap');
+const svgLayer = document.getElementById('svgLayer');
+const detailPanel = document.getElementById('detailPanel');
+const cards = Array.from(document.querySelectorAll('.card'));
+const scenarioBtns = Array.from(document.querySelectorAll('.scenario-btn[data-scenario]'));
+const btnReset = document.getElementById('btnReset');
+
+let lockedNodeId = null;
+let activeScenarioId = null;
+let hoveredNodeId = null;
+const defaultSidebarHTML = detailPanel.innerHTML;
+
+function getAnchors(fromEl, toEl, stageRect) {
+  const r1 = fromEl.getBoundingClientRect();
+  const r2 = toEl.getBoundingClientRect();
+
+  const c1 = {
+    x: r1.left - stageRect.left + r1.width / 2,
+    y: r1.top - stageRect.top + r1.height / 2,
+    left: r1.left - stageRect.left,
+    right: r1.right - stageRect.left,
+    top: r1.top - stageRect.top,
+    bottom: r1.bottom - stageRect.top
+  };
+  const c2 = {
+    x: r2.left - stageRect.left + r2.width / 2,
+    y: r2.top - stageRect.top + r2.height / 2,
+    left: r2.left - stageRect.left,
+    right: r2.right - stageRect.left,
+    top: r2.top - stageRect.top,
+    bottom: r2.bottom - stageRect.top
+  };
+
+  const dx = c2.x - c1.x;
+  const dy = c2.y - c1.y;
+
+  if (Math.abs(dx) < 60) {
+    const goDown = dy >= 0;
+    const x1 = c1.x;
+    const y1 = goDown ? c1.bottom : c1.top;
+    const x2 = c2.x;
+    const y2 = goDown ? c2.top : c2.bottom;
+    const curveOffset = Math.min(48, Math.max(24, Math.abs(y2 - y1) * 0.35));
+    const side = c1.x > stageRect.width * 0.5 ? 1 : -1;
+    const cx = x1 + side * curveOffset;
+    const cy = (y1 + y2) / 2;
+    return {
+      path: `M ${x1} ${y1} Q ${cx} ${cy} ${x2} ${y2}`,
+      midX: 0.25 * x1 + 0.5 * cx + 0.25 * x2,
+      midY: 0.25 * y1 + 0.5 * cy + 0.25 * y2
+    };
+  }
+
+  const goRight = dx > 0;
+  const x1 = goRight ? c1.right : c1.left;
+  const y1 = c1.y;
+  const x2 = goRight ? c2.left : c2.right;
+  const y2 = c2.y;
+  const dist = Math.abs(x2 - x1);
+  const ctrl = Math.max(46, dist * 0.42);
+  const cx1 = goRight ? x1 + ctrl : x1 - ctrl;
+  const cx2 = goRight ? x2 - ctrl : x2 + ctrl;
+
+  const midX = 0.125 * x1 + 0.375 * cx1 + 0.375 * cx2 + 0.125 * x2;
+  const midY = 0.125 * y1 + 0.375 * y1 + 0.375 * y2 + 0.125 * y2;
+
+  return {
+    path: `M ${x1} ${y1} C ${cx1} ${y1}, ${cx2} ${y2}, ${x2} ${y2}`,
+    midX,
+    midY
+  };
+}
+
+function createSVGEl(tag, attrs) {
+  const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  return el;
+}
+
+function renderEdges(activeEdgeSet) {
+  const stageRect = stageWrap.getBoundingClientRect();
+  svgLayer.setAttribute('viewBox', `0 0 ${stageRect.width} ${stageRect.height}`);
+  svgLayer.innerHTML = '';
+
+  const defs = createSVGEl('defs', {});
+  const marker = createSVGEl('marker', {
+    id: 'arrowRed',
+    viewBox: '0 0 10 10',
+    refX: '8',
+    refY: '5',
+    markerWidth: '6.5',
+    markerHeight: '6.5',
+    orient: 'auto-start-reverse'
+  });
+  marker.appendChild(createSVGEl('path', { d: 'M 0 1 L 10 5 L 0 9 z', fill: '#EF4444' }));
+  defs.appendChild(marker);
+  svgLayer.appendChild(defs);
+
+  const hasSelection = activeEdgeSet && activeEdgeSet.size > 0;
+  const activeToDraw = [];
+
+  EDGES.forEach((edge, idx) => {
+    const fromEl = document.querySelector(`.card[data-id="${edge.from}"]`);
+    const toEl = document.querySelector(`.card[data-id="${edge.to}"]`);
+    if (!fromEl || !toEl) return;
+
+    const geom = getAnchors(fromEl, toEl, stageRect);
+    const isActive = hasSelection && activeEdgeSet.has(idx);
+
+    if (isActive) {
+      activeToDraw.push({ edge, geom });
+    } else {
+      svgLayer.appendChild(createSVGEl('path', {
+        d: geom.path,
+        class: hasSelection ? 'edge-base dimmed' : 'edge-base'
+      }));
+    }
+  });
+
+  activeToDraw.forEach(({ edge, geom }, i) => {
+    svgLayer.appendChild(createSVGEl('path', {
+      d: geom.path,
+      class: 'edge-glow-under'
+    }));
+    svgLayer.appendChild(createSVGEl('path', {
+      d: geom.path,
+      class: 'edge-active',
+      'marker-end': 'url(#arrowRed)'
+    }));
+
+    const offsetY = (i % 2 === 0 ? -1 : 1) * 4;
+    const text = edge.label;
+    const pillW = Math.max(68, text.length * 11.5 + 16);
+    const pillH = 21;
+
+    const g = createSVGEl('g', {});
+    g.appendChild(createSVGEl('rect', {
+      x: geom.midX - pillW / 2,
+      y: geom.midY - pillH / 2 + offsetY,
+      width: pillW,
+      height: pillH,
+      rx: 10.5,
+      class: 'edge-pill-rect'
+    }));
+    const t = createSVGEl('text', {
+      x: geom.midX,
+      y: geom.midY + offsetY + 0.5,
+      class: 'edge-pill-text'
+    });
+    t.textContent = text;
+    g.appendChild(t);
+    svgLayer.appendChild(g);
+  });
+}
+
+function renderSidebarForNode(nodeId) {
+  const n = NODES[nodeId];
+  if (!n) return;
+
+  const relatedEdges = EDGES.filter(e => e.from === nodeId || e.to === nodeId);
+  const relatedHTML = relatedEdges.map(e => {
+    const otherId = e.from === nodeId ? e.to : e.from;
+    const dir = e.from === nodeId ? '→ 連到' : '← 來自';
+    return `<li><span class="conn-chip">${e.key}</span>${dir} <strong>${NODES[otherId].title}</strong>（${e.label}）</li>`;
+  }).join('');
+
+  detailPanel.innerHTML = `
+    <span class="panel-badge">${n.badge}</span>
+    <h2>${n.title}</h2>
+    <p class="panel-desc">${n.summary}</p>
+    <div class="info-box">
+      <div class="info-box-title">🧩 管理思維對照</div>
+      <p>${n.analogy}</p>
+    </div>
+    <div class="info-box">
+      <div class="info-box-title">📂 模組設計重點</div>
+      <p style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#64748B;margin-bottom:6px;word-break:break-all;">${n.path}</p>
+      <ul>${n.contents.map(c => `<li>${c}</li>`).join('')}</ul>
+    </div>
+    <div class="info-box">
+      <div class="info-box-title">🔗 亮黃色編號串接關係</div>
+      <ul>${relatedHTML}</ul>
+    </div>
+    <div class="tip-box">💡 ${n.tip}</div>
+  `;
+}
+
+function renderSidebarForScenario(scId) {
+  const sc = SCENARIOS[scId];
+  if (!sc) return;
+  detailPanel.innerHTML = `
+    <span class="panel-badge">${sc.badge}</span>
+    <h2>${sc.title}</h2>
+    <p class="panel-desc">${sc.desc}</p>
+    <div class="info-box">
+      <div class="info-box-title">👣 實際運作步驟</div>
+      <ul>${sc.steps.map(s => `<li>${s}</li>`).join('')}</ul>
+    </div>
+    <div class="tip-box">💡 ${sc.tip}</div>
+  `;
+}
+
+function clearHighlights() {
+  cards.forEach(c => {
+    c.classList.remove('dimmed', 'is-focus', 'is-connected', 'is-locked');
+    c.querySelectorAll('.key-row').forEach(k => k.classList.remove('key-highlight'));
+  });
+}
+
+function applyState() {
+  clearHighlights();
+  scenarioBtns.forEach(b => b.classList.toggle('active', b.dataset.scenario === activeScenarioId));
+
+  const targetNode = hoveredNodeId || lockedNodeId;
+  if (!targetNode && activeScenarioId) {
+    const sc = SCENARIOS[activeScenarioId];
+    const nodeSet = new Set(sc.nodes);
+    const keySet = new Set(sc.keys);
+    const activeEdges = new Set();
+
+    EDGES.forEach((e, idx) => {
+      if (nodeSet.has(e.from) && nodeSet.has(e.to) && keySet.has(e.key)) {
+        activeEdges.add(idx);
+      }
+    });
+
+    cards.forEach(c => {
+      const id = c.dataset.id;
+      if (nodeSet.has(id)) {
+        c.classList.add('is-connected');
+        c.querySelectorAll('.key-row').forEach(kr => {
+          if (keySet.has(kr.dataset.key)) kr.classList.add('key-highlight');
+        });
+      } else {
+        c.classList.add('dimmed');
+      }
+    });
+
+    renderEdges(activeEdges);
+    renderSidebarForScenario(activeScenarioId);
+    return;
+  }
+
+  if (targetNode) {
+    const activeEdges = new Set();
+    const connectedNodes = new Set([targetNode]);
+    const activeKeys = new Set();
+
+    EDGES.forEach((e, idx) => {
+      if (e.from === targetNode || e.to === targetNode) {
+        activeEdges.add(idx);
+        connectedNodes.add(e.from);
+        connectedNodes.add(e.to);
+        activeKeys.add(e.key);
+      }
+    });
+
+    cards.forEach(c => {
+      const id = c.dataset.id;
+      if (id === targetNode) {
+        c.classList.add('is-focus');
+        if (lockedNodeId === id) c.classList.add('is-locked');
+      } else if (connectedNodes.has(id)) {
+        c.classList.add('is-connected');
+      } else {
+        c.classList.add('dimmed');
+      }
+
+      if (connectedNodes.has(id)) {
+        c.querySelectorAll('.key-row').forEach(kr => {
+          if (activeKeys.has(kr.dataset.key)) kr.classList.add('key-highlight');
+        });
+      }
+    });
+
+    renderEdges(activeEdges);
+    renderSidebarForNode(targetNode);
+    return;
+  }
+
+  renderEdges(null);
+  detailPanel.innerHTML = defaultSidebarHTML;
+}
+
+cards.forEach(card => {
+  const id = card.dataset.id;
+  card.addEventListener('mouseenter', () => {
+    hoveredNodeId = id;
+    applyState();
+  });
+  card.addEventListener('mouseleave', () => {
+    hoveredNodeId = null;
+    applyState();
+  });
+  card.addEventListener('click', (ev) => {
+    ev.stopPropagation();
+    activeScenarioId = null;
+    lockedNodeId = (lockedNodeId === id) ? null : id;
+    applyState();
+  });
+});
+
+stageWrap.addEventListener('click', () => {
+  if (lockedNodeId || activeScenarioId) {
+    lockedNodeId = null;
+    activeScenarioId = null;
+    applyState();
+  }
+});
+
+scenarioBtns.forEach(btn => {
+  btn.addEventListener('click', (ev) => {
+    ev.stopPropagation();
+    const scId = btn.dataset.scenario;
+    lockedNodeId = null;
+    hoveredNodeId = null;
+    activeScenarioId = (activeScenarioId === scId) ? null : scId;
+    applyState();
+  });
+});
+
+btnReset.addEventListener('click', (ev) => {
+  ev.stopPropagation();
+  lockedNodeId = null;
+  hoveredNodeId = null;
+  activeScenarioId = null;
+  applyState();
+});
+
+window.addEventListener('resize', () => applyState());
+window.addEventListener('load', () => {
+  setTimeout(applyState, 120);
+});
+</script>
+</body>
+</html>

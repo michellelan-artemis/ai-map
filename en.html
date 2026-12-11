@@ -1,0 +1,1514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Workflow &amp; Governance Map | Finance Controls × Multi-Agent Setup</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap');
+
+  :root {
+    --bg-page: #F6F7F9;
+    --bg-card: #FFFFFF;
+    --border-card: #E2E6EE;
+    --text-main: #1E293B;
+    --text-sub: #64748B;
+    --text-muted: #94A3B8;
+
+    --col1-bg: #EFF6FF;
+    --col1-border: #BFDBFE;
+    --col1-badge: #2563EB;
+
+    --col2-bg: #ECFDF5;
+    --col2-border: #A7F3D0;
+    --col2-badge: #059669;
+
+    --col3-bg: #FFFBEB;
+    --col3-border: #FDE68A;
+    --col3-badge: #D97706;
+
+    --col4-bg: #F5F3FF;
+    --col4-border: #DDD6FE;
+    --col4-badge: #7C3AED;
+
+    --key-bg: #F1F5F9;
+    --key-text: #475569;
+    --key-hl-bg: #FEF08A;
+    --key-hl-border: #EAB308;
+    --key-hl-text: #854D0E;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg-page);
+    color: var(--text-main);
+    min-height: 100vh;
+    overflow-x: auto;
+  }
+
+  /* Header */
+  header {
+    background: #FFFFFF;
+    border-bottom: 1px solid #E2E8F0;
+    padding: 16px 28px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  .title-block h1 {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .title-pill {
+    font-size: 12px;
+    font-weight: 600;
+    background: #EEF2FF;
+    color: #4338CA;
+    padding: 3px 10px;
+    border-radius: 999px;
+    letter-spacing: 0;
+  }
+
+  .title-block p {
+    font-size: 13px;
+    color: var(--text-sub);
+    margin-top: 4px;
+  }
+
+  /* Scenario Walkthrough Pills */
+  .scenario-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .scenario-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-sub);
+    margin-right: 2px;
+  }
+
+  .scenario-btn {
+    appearance: none;
+    border: 1px solid #CBD5E1;
+    background: #FFFFFF;
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 500;
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .scenario-btn:hover {
+    border-color: #94A3B8;
+    background: #F8FAFC;
+  }
+
+  .scenario-btn.active {
+    background: #EF4444;
+    border-color: #DC2626;
+    color: #FFFFFF;
+    box-shadow: 0 2px 8px rgba(239, 68, 68, 0.28);
+  }
+
+  .reset-btn {
+    border-style: dashed;
+    color: var(--text-sub);
+  }
+
+  /* Main Workspace */
+  .workspace {
+    display: grid;
+    grid-template-columns: minmax(1000px, 1fr) 340px;
+    gap: 20px;
+    padding: 20px 24px 32px;
+    align-items: start;
+    max-width: 1680px;
+    margin: 0 auto;
+  }
+
+  /* Diagram Stage */
+  .stage-wrap {
+    position: relative;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  }
+
+  .columns-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 26px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .lane {
+    border-radius: 14px;
+    padding: 14px 12px 16px;
+    border: 1px solid transparent;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-height: 650px;
+  }
+
+  .lane-1 { background: var(--col1-bg); border-color: var(--col1-border); }
+  .lane-2 { background: var(--col2-bg); border-color: var(--col2-border); }
+  .lane-3 { background: var(--col3-bg); border-color: var(--col3-border); }
+  .lane-4 { background: var(--col4-bg); border-color: var(--col4-border); }
+
+  .lane-header {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 2px 4px 8px;
+    border-bottom: 1px dashed rgba(15, 23, 42, 0.1);
+  }
+
+  .lane-step {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .lane-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    color: #FFFFFF;
+    font-size: 11px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .lane-1 .lane-num { background: var(--col1-badge); }
+  .lane-2 .lane-num { background: var(--col2-badge); }
+  .lane-3 .lane-num { background: var(--col3-badge); }
+  .lane-4 .lane-num { background: var(--col4-badge); }
+
+  .lane-sub {
+    font-size: 11.5px;
+    color: var(--text-sub);
+    padding-left: 26px;
+  }
+
+  /* Entity Cards */
+  .card {
+    background: var(--bg-card);
+    border: 1.5px solid var(--border-card);
+    border-radius: 11px;
+    padding: 11px 12px;
+    cursor: pointer;
+    transition: opacity 0.22s ease, transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    position: relative;
+    user-select: none;
+  }
+
+  .card:hover {
+    transform: translateY(-1px);
+  }
+
+  .card.dimmed {
+    opacity: 0.22;
+    filter: grayscale(0.25);
+  }
+
+  .card.is-focus {
+    border-color: #EF4444;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.18), 0 8px 20px rgba(239, 68, 68, 0.14);
+    transform: translateY(-2px);
+    z-index: 6;
+  }
+
+  .card.is-connected {
+    border-color: #F59E0B;
+    box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.28), 0 6px 16px rgba(15, 23, 42, 0.08);
+    background: #FFFDF5;
+    z-index: 5;
+  }
+
+  .card.is-locked::after {
+    content: '📌 Pinned';
+    position: absolute;
+    top: -9px;
+    right: 10px;
+    background: #EF4444;
+    color: #FFFFFF;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 999px;
+    box-shadow: 0 2px 6px rgba(239, 68, 68, 0.35);
+  }
+
+  .card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 5px;
+  }
+
+  .card-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-main);
+    line-height: 1.3;
+  }
+
+  .card-count {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-sub);
+    background: #F1F5F9;
+    padding: 2px 6px;
+    border-radius: 5px;
+    white-space: nowrap;
+  }
+
+  .card-path {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+    word-break: break-all;
+  }
+
+  /* Key Rows inside Card */
+  .key-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    border-top: 1px solid #F1F5F9;
+    padding-top: 7px;
+  }
+
+  .key-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    color: var(--key-text);
+    padding: 3px 6px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    transition: all 0.2s ease;
+  }
+
+  .key-code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    background: var(--key-bg);
+    color: #334155;
+    padding: 1px 5px;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+
+  .key-row.key-highlight {
+    background: var(--key-hl-bg);
+    border-color: var(--key-hl-border);
+    color: var(--key-hl-text);
+    font-weight: 600;
+    box-shadow: 0 1px 4px rgba(234, 179, 8, 0.25);
+  }
+
+  .key-row.key-highlight .key-code {
+    background: #EAB308;
+    color: #FFFFFF;
+  }
+
+  /* SVG Overlay */
+  .svg-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 4;
+    overflow: visible;
+  }
+
+  .edge-base {
+    fill: none;
+    stroke: #CBD5E1;
+    stroke-width: 1.5;
+    opacity: 0.35;
+    transition: opacity 0.2s ease;
+  }
+
+  .edge-base.dimmed {
+    opacity: 0.08;
+  }
+
+  .edge-glow-under {
+    fill: none;
+    stroke: rgba(239, 68, 68, 0.32);
+    stroke-width: 7;
+    stroke-linecap: round;
+    filter: blur(2.5px);
+  }
+
+  .edge-active {
+    fill: none;
+    stroke: #EF4444;
+    stroke-width: 2.6;
+    stroke-dasharray: 7 5;
+    stroke-linecap: round;
+    animation: dashFlow 0.85s linear infinite;
+  }
+
+  @keyframes dashFlow {
+    to { stroke-dashoffset: -24; }
+  }
+
+  .edge-pill-rect {
+    fill: #FFFFFF;
+    stroke: #FCA5A5;
+    stroke-width: 1.3;
+    filter: drop-shadow(0 2px 5px rgba(239, 68, 68, 0.16));
+  }
+
+  .edge-pill-text {
+    font-family: 'Inter', sans-serif;
+    font-size: 10.5px;
+    font-weight: 700;
+    fill: #B91C1C;
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+
+  /* Right Sidebar */
+  .sidebar {
+    position: sticky;
+    top: 86px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .panel {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 14px;
+    padding: 16px 18px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  }
+
+  .panel-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+    background: #FEE2E2;
+    color: #B91C1C;
+  }
+
+  .panel-badge.default-badge {
+    background: #EEF2FF;
+    color: #4338CA;
+  }
+
+  .panel h2 {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    line-height: 1.35;
+  }
+
+  .panel-desc {
+    font-size: 12.8px;
+    line-height: 1.6;
+    color: #334155;
+    margin-bottom: 12px;
+  }
+
+  .info-box {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+
+  .info-box-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--text-sub);
+    margin-bottom: 5px;
+  }
+
+  .info-box p, .info-box li {
+    font-size: 12.3px;
+    line-height: 1.55;
+    color: #334155;
+  }
+
+  .info-box ul {
+    padding-left: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .conn-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #FEF9C3;
+    border: 1px solid #FDE047;
+    color: #854D0E;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 5px;
+    margin-right: 4px;
+  }
+
+  .tip-box {
+    background: #FFFBEB;
+    border: 1px solid #FDE68A;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 12.3px;
+    line-height: 1.55;
+    color: #92400E;
+  }
+
+  /* Legend Panel */
+  .legend-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text-main);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .legend-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 12px;
+    color: #475569;
+    line-height: 1.45;
+  }
+
+  .legend-swatch-yellow {
+    display: inline-block;
+    background: var(--key-hl-bg);
+    border: 1px solid var(--key-hl-border);
+    color: var(--key-hl-text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+
+  .legend-line-red {
+    width: 34px;
+    height: 0;
+    border-top: 2.5px dashed #EF4444;
+    filter: drop-shadow(0 0 3px rgba(239, 68, 68, 0.55));
+    flex-shrink: 0;
+  }
+
+  .legend-icon {
+    width: 34px;
+    text-align: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .stat-pill {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    padding: 8px 6px;
+    text-align: center;
+  }
+
+  .stat-num {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #1E293B;
+  }
+
+  .stat-label {
+    font-size: 10px;
+    color: var(--text-sub);
+    margin-top: 2px;
+  }
+
+  .lang-switch {
+    text-decoration: none;
+    border: 1px solid #CBD5E1;
+    background: #F8FAFC;
+    color: #334155;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 11px;
+    border-radius: 999px;
+    transition: all 0.18s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .lang-switch:hover {
+    border-color: #64748B;
+    background: #EEF2FF;
+    color: #4338CA;
+  }
+
+</style>
+</head>
+<body>
+
+<header>
+  <div class="title-block">
+    <h1>
+      🧭 AI Workflow &amp; Governance Map
+      <span class="title-pill">Finance Controls × Multi-Agent Setup</span>
+    </h1>
+    <p>Moving AI beyond a chat window into a structured, reviewable workflow | Hover any card to trace links (click to pin)</p>
+  </div>
+  <div class="scenario-bar">
+    <span class="scenario-label">Walkthroughs:</span>
+    <button class="scenario-btn" data-scenario="startup">🛡️ New Session</button>
+    <button class="scenario-btn" data-scenario="deliver">📊 Formal Deliverable</button>
+    <button class="scenario-btn" data-scenario="govern">💡 Lessons Escalation</button>
+    <button class="scenario-btn" data-scenario="security">🔒 Data Isolation</button>
+    <button class="scenario-btn reset-btn" id="btnReset">↺ Reset</button>
+    <a class="lang-switch" href="./">🌐 繁中</a>
+  </div>
+</header>
+
+<main class="workspace">
+  <!-- Interactive Diagram Area -->
+  <section class="stage-wrap" id="stageWrap">
+    <svg class="svg-layer" id="svgLayer"></svg>
+
+    <div class="columns-grid">
+      <!-- Column 1: Governance & Entry -->
+      <div class="lane lane-1">
+        <div class="lane-header">
+          <div class="lane-step"><span class="lane-num">1</span> Governance &amp; Entry</div>
+          <div class="lane-sub">Rules loaded before work begins</div>
+        </div>
+
+        <article class="card" data-id="multi_agent_entry">
+          <div class="card-top">
+            <div class="card-title">Multi-Agent Entry</div>
+            <span class="card-count">Cross-Tool</span>
+          </div>
+          <div class="card-path">Claude Code / Codex / Antigravity</div>
+          <div class="key-list">
+            <div class="key-row" data-key="K01"><span class="key-code">K01</span>Single master rulebook</div>
+            <div class="key-row" data-key="K04"><span class="key-code">K04</span>Shared SOP modules</div>
+            <div class="key-row" data-key="K08"><span class="key-code">K08</span>Cross-agent handoff</div>
+          </div>
+        </article>
+
+        <article class="card" data-id="governance_rules">
+          <div class="card-top">
+            <div class="card-title">Master Rulebook</div>
+            <span class="card-count">Source of Truth</span>
+          </div>
+          <div class="card-path">AGENTS.md</div>
+          <div class="key-list">
+            <div class="key-row" data-key="K01"><span class="key-code">K01</span>Role, tone &amp; file routing</div>
+            <div class="key-row" data-key="K02"><span class="key-code">K02</span>Session-start memory read</div>
+            <div class="key-row" data-key="K03"><span class="key-code">K03</span>Role &amp; quality baseline</div>
+            <div class="key-row" data-key="K06"><span class="key-code">K06</span>Hard rules &amp; guardrails</div>
+            <div class="key-row" data-key="K10"><span class="key-code">K10</span>Data tiering &amp; backup rules</div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Column 2: Layered Memory -->
+      <div class="lane lane-2">
+        <div class="lane-header">
+          <div class="lane-step"><span class="lane-num">2</span> Layered Memory</div>
+          <div class="lane-sub">Solving AI amnesia across sessions</div>
+        </div>
+
+        <article class="card" data-id="memory_index">
+          <div class="card-top">
+            <div class="card-title">Memory Index</div>
+            <span class="card-count">Compact Layer</span>
+          </div>
+          <div class="card-path">memory/MEMORY.md</div>
+          <div class="key-list">
+            <div class="key-row" data-key="K02"><span class="key-code">K02</span>One-line key takeaways</div>
+            <div class="key-row" data-key="K02B"><span class="key-code">K02B</span>Links to topic details</div>
+            <div class="key-row" data-key="K06"><span class="key-code">K06</span>Updated with new rules</div>
+          </div>
+        </article>
+
+        <article class="card" data-id="topic_kb">
+          <div class="card-top">
+            <div class="card-title">Topic Knowledge Base</div>
+            <span class="card-count">On-Demand</span>
+          </div>
+          <div class="card-path">memory/topics/</div>
+          <div class="key-list">
+            <div class="key-row" data-key="K02B"><span class="key-code">K02B</span>Detailed domain context</div>
+            <div class="key-row" data-key="K05"><span class="key-code">K05</span>Verified local tool paths</div>
+          </div>
+        </article>
+
+        <article class="card" data-id="context_profile">
+          <div class="card-top">
+            <div class="card-title">Context &amp; Project Index</div>
+            <span class="card-count">Core Profile</span>
+          </div>
+          <div class="card-path">knowledge/ (Profile · Repos)</div>
+          <div class="key-list">
+            <div class="key-row" data-key="K03"><span class="key-code">K03</span>Standards &amp; project paths</div>
+            <div class="key-row" data-key="K10"><span class="key-code">K10</span>Sensitive files stay local</div>
+          </div>
+        </article>
+
+        <article class="card" data-id="lessons_log">
+          <div class="card-top">
+            <div class="card-title">Lessons Log</div>
+            <span class="card-count">Error Tracking</span>
+          </div>
+          <div class="card-path">memory/LESSONS_LEARNED.md</div>
+          <div class="key-list">
+            <div class="key-row" data-key="K06"><span class="key-code">K06</span>Mistake → Fix → Root cause</div>
+            <div class="key-row" data-key="K09"><span class="key-code">K09</span>Synced at wrap-up</div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Column 3: SOPs & Execution -->
+      <div class="lane lane-3">
+        <div class="lane-header">
+          <div class="lane-step"><span class="lane-num">3</span> SOPs &amp; Execution</div>
+          <div class="lane-sub">Turning repeat work into reusable flows</div>
+        </div>
+
+        <article class="card" data-id="skills_sop">
+          <div class="card-top">
+            <div class="card-title">Workflow Modules (Skills)</div>
+            <span class="card-count">Standard SOPs</span>
+          </div>
+          <div class="card-path">skills/ (Docs · Reports · Checks)</div>
+          <div class="key-list">
+            <div class="key-row" data-key="K04"><span class="key-code">K04</span>Clear scope &amp; step-by-step</div>
+            <div class="key-row" data-key="K07"><span class="key-code">K07</span>Aligns with templates first</div>
+            <div class="key-row" data-key="K08"><span class="key-code">K08</span>Triggers maker-checker</div>
+          </div>
+        </article>
+
+        <article class="card" data-id="automation_tools">
+          <div class="card-top">
+            <div class="card-title">Reusable Scripts</div>
+            <span class="card-count">Deterministic</span>
+          </div>
+          <div class="card-path">tools/ (Export · Transcribe · Backup)</div>
+          <div class="key-list">
+            <div class="key-row" data-key="K05"><span class="key-code">K05</span>Export, transcribe &amp; backup</div>
+            <div class="key-row" data-key="K07B"><span class="key-code">K07B</span>Outputs to workspace</div>
+          </div>
+        </article>
+
+        <article class="card" data-id="templates_ref">
+          <div class="card-top">
+            <div class="card-title">Templates &amp; Standards</div>
+            <span class="card-count">Reference</span>
+          </div>
+          <div class="card-path">reference/ (Templates · Guides)</div>
+          <div class="key-list">
+            <div class="key-row" data-key="K07"><span class="key-code">K07</span>Variance, prompt tips &amp; tone guide</div>
+            <div class="key-row" data-key="K07B"><span class="key-code">K07B</span>Layout &amp; research standards</div>
+            <div class="key-row" data-key="K10"><span class="key-code">K10</span>Periodic off-site backup</div>
+          </div>
+        </article>
+
+        <article class="card" data-id="cross_review">
+          <div class="card-top">
+            <div class="card-title">Maker-Checker Review</div>
+            <span class="card-count">Internal Control</span>
+          </div>
+          <div class="card-path">skills/ai-duo (Cross-Review)</div>
+          <div class="key-list">
+            <div class="key-row" data-key="K08"><span class="key-code">K08</span>Single writer + read-only check</div>
+            <div class="key-row" data-key="K07B"><span class="key-code">K07B</span>Evidence-backed sign-off</div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Column 4: Output, Trail & Security -->
+      <div class="lane lane-4">
+        <div class="lane-header">
+          <div class="lane-step"><span class="lane-num">4</span> Output, Trail &amp; Security</div>
+          <div class="lane-sub">Traceable, clean, and data-safe</div>
+        </div>
+
+        <article class="card" data-id="workspace_out">
+          <div class="card-top">
+            <div class="card-title">Workspace &amp; Archive</div>
+            <span class="card-count">Lifecycle</span>
+          </div>
+          <div class="card-path">workspace/ (drafts · projects · archive)</div>
+          <div class="key-list">
+            <div class="key-row" data-key="K07B"><span class="key-code">K07B</span>Dated naming &amp; clean filing</div>
+            <div class="key-row" data-key="K09"><span class="key-code">K09</span>Logged in daily trail</div>
+            <div class="key-row" data-key="K11"><span class="key-code">K11</span>Indexed in knowledge maps</div>
+          </div>
+        </article>
+
+        <article class="card" data-id="audit_log">
+          <div class="card-top">
+            <div class="card-title">Daily Work Log</div>
+            <span class="card-count">Audit Trail</span>
+          </div>
+          <div class="card-path">memory/daily/YYYY-MM-DD.md</div>
+          <div class="key-list">
+            <div class="key-row" data-key="K09"><span class="key-code">K09</span>Summary, changes &amp; next steps</div>
+            <div class="key-row" data-key="K11"><span class="key-code">K11</span>Linked to timeline view</div>
+          </div>
+        </article>
+
+        <article class="card" data-id="knowledge_map">
+          <div class="card-top">
+            <div class="card-title">Knowledge Maps</div>
+            <span class="card-count">Navigation</span>
+          </div>
+          <div class="card-path">maps/ (Index &amp; Topic Maps)</div>
+          <div class="key-list">
+            <div class="key-row" data-key="K11"><span class="key-code">K11</span>[[Bi-directional]] lookup</div>
+          </div>
+        </article>
+
+        <article class="card" data-id="security_backup">
+          <div class="card-top">
+            <div class="card-title">Data Isolation &amp; Backup</div>
+            <span class="card-count">Compliance</span>
+          </div>
+          <div class="card-path">Private Git Repo + Local Isolation</div>
+          <div class="key-list">
+            <div class="key-row" data-key="K10"><span class="key-code">K10</span>Rules in private Git · Secrets local</div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Right Sidebar -->
+  <aside class="sidebar">
+    <div class="panel" id="detailPanel">
+      <span class="panel-badge default-badge">Overview · Design Approach</span>
+      <h2>Running AI with Finance Controls &amp; SOP Discipline</h2>
+      <p class="panel-desc">
+        This map shows how multiple AI tools connect into one <strong>structured, reviewable workflow</strong>, addressing three common gaps in daily AI use: <strong>repeating context every session, uneven output quality, and data exposure risk</strong>.
+      </p>
+
+      <div class="stats-row">
+        <div class="stat-pill">
+          <div class="stat-num">4 Stages</div>
+          <div class="stat-label">End-to-End Flow</div>
+        </div>
+        <div class="stat-pill">
+          <div class="stat-num">Maker-Checker</div>
+          <div class="stat-label">Cross-Review</div>
+        </div>
+        <div class="stat-pill">
+          <div class="stat-num">Tiered</div>
+          <div class="stat-label">Local Isolation</div>
+        </div>
+      </div>
+
+      <div class="info-box" style="margin-top: 12px;">
+        <div class="info-box-title">💡 How to explore this map</div>
+        <ul>
+          <li><strong>Hover any card</strong>: unrelated modules fade out while direct links light up with <strong>glowing red dashed lines</strong>.</li>
+          <li><strong>Match the yellow key IDs (e.g., K01, K08)</strong>: shared IDs highlight on both ends so you can see exactly how two modules connect.</li>
+          <li><strong>Click a card to pin it</strong> while reading the details; click again or click blank space to unpin.</li>
+        </ul>
+      </div>
+
+      <div class="tip-box">
+        👆 Try the <strong>Walkthroughs</strong> buttons above to trace a new session, a formal deliverable, a lessons escalation, or data isolation step by step.
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="legend-title">📖 Legend</div>
+      <div class="legend-list">
+        <div class="legend-item">
+          <span class="legend-swatch-yellow">K08</span>
+          <span><strong>Yellow Key ID</strong> = shared link key connecting two modules through a specific rule or handoff</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-line-red"></span>
+          <span><strong>Glowing Red Line</strong> = active flow path with a plain-English relationship label</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-icon">🖱️</span>
+          <span><strong>Self-contained HTML file</strong> — runs offline in any browser with no external database</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<script>
+const NODES = {
+  multi_agent_entry: {
+    title: 'Multi-Agent Entry',
+    badge: 'Stage 1 · Entry Layer',
+    path: 'Claude Code / Codex / Antigravity',
+    summary: 'Different AI tools have different strengths across planning, execution, and review. A shared entry setup points every tool to the same master rulebook and SOP library so standards stay consistent across tools.',
+    analogy: 'Like a small cross-functional team working out of the same office handbook and filing cabinet.',
+    contents: [
+      'Each AI tool points back to one master rulebook on the local machine',
+      'All tools share the same reusable SOP modules (Skills) — update once, apply everywhere',
+      'Command guardrails (Hooks) block high-risk destructive actions before they run'
+    ],
+    tip: 'No vendor lock-in: rules, memory, and SOPs live in plain text files you control, so switching or adding a model is straightforward.'
+  },
+  governance_rules: {
+    title: 'Master Rulebook',
+    badge: 'Stage 1 · Single Source of Truth',
+    path: 'AGENTS.md',
+    summary: 'The core operating policy for the entire setup. It defines tone, file routing, evidence-based status reporting, approval gates for external actions, and hard NEVER / ALWAYS rules promoted from past mistakes.',
+    analogy: 'Like a finance control manual and authority matrix — no guessing, no unapproved sign-offs.',
+    contents: [
+      'File routing table: defines exact folders for drafts, projects, templates, and logs',
+      'Evidence-first reporting: every task states Done / Caution / Needs Info / Blocked with proof',
+      'Approval gates: sending emails, publishing, or deleting folders always requires human sign-off'
+    ],
+    tip: 'Writing "never present an assumption as fact" into the rulebook helps reduce hallucination risk in analysis and review.'
+  },
+  memory_index: {
+    title: 'Memory Index',
+    badge: 'Stage 2 · Compact Index',
+    path: 'memory/MEMORY.md',
+    summary: 'Uses a two-tier design (index + detail). The index holds one-line takeaways within a tight word budget, so new sessions load key working preferences quickly without crowding the context window.',
+    analogy: 'Like a one-page executive summary with pointers to the supporting schedules.',
+    contents: [
+      'Stores cross-project preferences, formatting standards, and tool choices',
+      'Loaded at session start to reduce repeating background context every time',
+      'Updated with a one-line note whenever a new preference or rule is agreed'
+    ],
+    tip: 'Keeping the index compact preserves speed while letting detailed knowledge grow cleanly in topic files.'
+  },
+  topic_kb: {
+    title: 'Topic Knowledge Base',
+    badge: 'Stage 2 · On-Demand Detail',
+    path: 'memory/topics/',
+    summary: 'Stores full domain context, past decisions, and verified local environment paths split by subject. Only the relevant topic file is opened when a task calls for it.',
+    analogy: 'Like labeled binders on a shelf — you pull only the binder needed for the issue in front of you.',
+    contents: [
+      'Organized by work area so context stays clean and easy to maintain',
+      'Includes an environment sheet tracking verified local tool paths and versions',
+      'Paired with the compact Memory Index for fast drill-down when needed'
+    ],
+    tip: 'On-demand loading keeps the system scalable over months of use without turning every prompt into noise.'
+  },
+  context_profile: {
+    title: 'Context & Project Index',
+    badge: 'Stage 2 · Core Profile',
+    path: 'knowledge/ (Profile · Repos)',
+    summary: 'Maintains role profile, quality expectations, and a quick-lookup project directory. Separates general working context from sensitive background files kept strictly local.',
+    analogy: 'Like a tiered filing cabinet: general working profile on top, confidential records locked locally.',
+    contents: [
+      'Core profile aligns every session with executive quality and communication standards',
+      'Project registry maps active workspaces so files are found without guesswork',
+      'Sensitive files are excluded via .gitignore and stay strictly on the local machine'
+    ],
+    tip: 'Clear data tiering up front makes it practical to use AI on real work without risking sensitive exposure.'
+  },
+  lessons_log: {
+    title: 'Lessons Log',
+    badge: 'Stage 2 · Continuous Improvement',
+    path: 'memory/LESSONS_LEARNED.md',
+    summary: 'Captures practical mistakes and corrections in a structured "Mistake → Fix → Root Cause" format. When the same type of error happens twice, it is promoted under the rules into the Master Rulebook as a hard NEVER rule.',
+    analogy: 'Like an audit issue tracker that turns one-off findings into permanent preventive controls.',
+    contents: [
+      'Turns manual corrections into reusable guidance across future sessions',
+      'Follows a clear escalation path: log once, promote to hard rule if repeated',
+      'Shared across all AI tools so a lesson learned in one tool prevents errors in another'
+    ],
+    tip: 'The value of the system compounds over time as real corrections harden into standing rules.'
+  },
+  skills_sop: {
+    title: 'Workflow Modules (Skills)',
+    badge: 'Stage 3 · Standard SOPs',
+    path: 'skills/ (Docs · Reports · Checks)',
+    summary: 'Packages repeatable, high-value work into self-contained workflow modules (Skills), each with clear scope, boundaries, step-by-step instructions, and verification checks.',
+    analogy: 'Like standard operating procedures (SOPs) — a short trigger kicks off a consistent, repeatable process.',
+    contents: [
+      'Covers formal document formatting, meeting minutes, visual decision reports, and verification checks',
+      'Built-in verification SOP requires actual command output or file checks before claiming completion',
+      'Created only after a task repeats 3+ times, keeping the library lean and practical'
+    ],
+    tip: 'Turning professional judgment into clear, reusable SOPs is what separates managing AI from casual prompting.'
+  },
+  automation_tools: {
+    title: 'Reusable Scripts',
+    badge: 'Stage 3 · Deterministic Tools',
+    path: 'tools/ (Export · Transcribe · Backup)',
+    summary: 'AI excels at synthesis and judgment, while deterministic scripts handle file conversion, batch checks, and structured parsing reliably. Tested local scripts live here for repeatable use, balancing speed with accuracy.',
+    analogy: 'Like finance macros and reconciliation scripts — fixed logic belongs in code, not manual guesswork.',
+    contents: [
+      'Markdown-to-Word export, local audio transcription, and scheduled Notion backup scripts',
+      'Local offline audio transcription so sensitive meetings stay off third-party clouds',
+      'Only tested, reusable scripts move here; one-off experiments stay in scratch space'
+    ],
+    tip: 'Pairing AI reasoning with deterministic local scripts delivers steadier results than relying on prompts alone.'
+  },
+  templates_ref: {
+    title: 'Templates & Standards',
+    badge: 'Stage 3 · Reference Baseline',
+    path: 'reference/ (Templates · Guides)',
+    summary: 'Holds proven templates, formal writing guides, layout standards, and structured research notes. Before drafting formal deliverables, AI aligns with these references instead of improvising.',
+    analogy: 'Like a company template library and style guide that keeps external communications consistent.',
+    contents: [
+      'Variance analysis workflow, a prompt-writing cheat sheet, and an English email tone guide built from my own sent mail',
+      'De-identified templates and reusable SOP structures for cross-team work',
+      'Periodic off-site backups of external cloud notes kept locally for continuity'
+    ],
+    tip: 'Strong reference examples set a higher quality floor than writing long, fragile prompts from scratch.'
+  },
+  cross_review: {
+    title: 'Maker-Checker Review',
+    badge: 'Stage 3 · Segregation of Duties',
+    path: 'skills/ai-duo (Cross-Review)',
+    summary: 'Applies the finance maker-checker principle to AI work: for important reports or high-stakes deliverables, one AI acts as the single writer while another reviews in read-only mode to challenge logic and verify evidence.',
+    analogy: 'Like preparer and reviewer sign-off on financial reports — the same hand never prepares and approves.',
+    contents: [
+      'Single-writer discipline prevents version conflicts when multiple tools collaborate',
+      'Independent read-only reviewer checks for logic gaps, overclaims, and missing evidence',
+      'Final judgment and sign-off always remain with the human owner'
+    ],
+    tip: 'Adding an independent review pass catches overstatements and logic jumps before work goes out.'
+  },
+  workspace_out: {
+    title: 'Workspace & Archive',
+    badge: 'Stage 4 · Deliverable Lifecycle',
+    path: 'workspace/ (drafts · projects · archive)',
+    summary: 'Separates work by lifecycle stage — drafts, active projects, and archived deliverables — using consistent date-first naming so every version stays easy to locate.',
+    analogy: 'Like a clean desk split into inbox drafts, active folders, and closed binders.',
+    contents: [
+      'drafts/: work-in-progress writing and revisions without overwriting prior versions',
+      'projects/: active deliverables and interactive assets (including this map)',
+      'archive/: completed work moved out of the active view to keep daily focus sharp'
+    ],
+    tip: 'Clear filing conventions keep AI outputs organized instead of scattered across random folders.'
+  },
+  audit_log: {
+    title: 'Daily Work Log',
+    badge: 'Stage 4 · Audit & Handoff Trail',
+    path: 'memory/daily/YYYY-MM-DD.md',
+    summary: 'Logged at wrap-up to capture key outcomes, files changed, and next steps — creating a clear trail so the next session picks up smoothly without retracing old conversations.',
+    analogy: 'Like a daily shift handoff log that keeps multi-day projects moving cleanly.',
+    contents: [
+      'Records what was completed, key decisions made, and open follow-ups',
+      'Triggers updates to the Lessons Log when new pitfalls or process tweaks surface',
+      'Connects into timeline maps for quick weekly or monthly review'
+    ],
+    tip: 'A lightweight daily trail turns scattered chats into durable, searchable work history.'
+  },
+  knowledge_map: {
+    title: 'Knowledge Maps',
+    badge: 'Stage 4 · Structural Navigation',
+    path: 'maps/ (Index & Topic Maps)',
+    summary: 'Connects projects, research, and logs through plain Markdown and bi-directional links, giving both human readers and AI tools a clear map of how files relate.',
+    analogy: 'Like a building directory that lets you jump straight to the right floor and room.',
+    contents: [
+      'One master index linking out to focused topic maps across domains',
+      'Built on open Markdown files — portable, lightweight, and zero vendor lock-in',
+      'Supports both visual browsing and fast AI context lookup'
+    ],
+    tip: 'A well-structured file system acts as a clean, transparent knowledge base without heavy proprietary software.'
+  },
+  security_backup: {
+    title: 'Data Isolation & Backup',
+    badge: 'Stage 4 · Governance & Safety',
+    path: 'Private Git Repo + Local Isolation',
+    summary: 'Follows a least-exposure approach: general rules, SOPs, and templates back up to a private version-controlled repository, while company secrets, keys, and sensitive files stay isolated locally and are checked item by item against rules before any commit.',
+    analogy: 'Like backing up the policy manual off-site while keeping confidential originals locked in the local vault.',
+    contents: [
+      'Sensitive files and folders are strictly excluded from cloud sync via .gitignore',
+      'Pre-commit checks review the exact file list and scan for keys or oversized files — no blind bulk uploads',
+      'Local version checkpoints are created before major edits so changes stay reversible'
+    ],
+    tip: 'Data governance is built into the folder structure from day one, not bolted on as an afterthought.'
+  }
+};
+
+const EDGES = [
+  { from: 'multi_agent_entry', to: 'governance_rules', key: 'K01', label: 'Reads master rules' },
+  { from: 'multi_agent_entry', to: 'skills_sop', key: 'K04', label: 'Shares SOP library' },
+  { from: 'multi_agent_entry', to: 'cross_review', key: 'K08', label: 'Dispatches review' },
+
+  { from: 'governance_rules', to: 'memory_index', key: 'K02', label: 'Loads index first' },
+  { from: 'governance_rules', to: 'context_profile', key: 'K03', label: 'Aligns role baseline' },
+  { from: 'governance_rules', to: 'lessons_log', key: 'K06', label: 'Promotes repeat fixes' },
+  { from: 'governance_rules', to: 'security_backup', key: 'K10', label: 'Enforces backup scan' },
+
+  { from: 'memory_index', to: 'topic_kb', key: 'K02B', label: 'Drills into details' },
+  { from: 'memory_index', to: 'lessons_log', key: 'K06', label: 'Syncs new lessons' },
+  { from: 'topic_kb', to: 'automation_tools', key: 'K05', label: 'Checks tool paths' },
+
+  { from: 'context_profile', to: 'security_backup', key: 'K10', label: 'Blocks sensitive sync' },
+  { from: 'lessons_log', to: 'audit_log', key: 'K09', label: 'Logs wrap-up notes' },
+
+  { from: 'skills_sop', to: 'templates_ref', key: 'K07', label: 'Matches style first' },
+  { from: 'skills_sop', to: 'cross_review', key: 'K08', label: 'Calls maker-checker' },
+
+  { from: 'automation_tools', to: 'workspace_out', key: 'K07B', label: 'Writes script output' },
+  { from: 'templates_ref', to: 'workspace_out', key: 'K07B', label: 'Applies standard format' },
+  { from: 'templates_ref', to: 'security_backup', key: 'K10', label: 'Backs up templates' },
+  { from: 'cross_review', to: 'workspace_out', key: 'K07B', label: 'Releases reviewed work' },
+
+  { from: 'workspace_out', to: 'audit_log', key: 'K09', label: 'Records work trail' },
+  { from: 'workspace_out', to: 'knowledge_map', key: 'K11', label: 'Adds to topic map' },
+  { from: 'audit_log', to: 'knowledge_map', key: 'K11', label: 'Links to timeline' }
+];
+
+const SCENARIOS = {
+  startup: {
+    badge: 'Walkthrough 1 · New Session',
+    title: '🛡️ Starting a New Session with Full Context',
+    desc: 'Instead of re-explaining background in every new chat, any AI tool follows this path at startup to align with rules and working memory.',
+    nodes: ['multi_agent_entry', 'governance_rules', 'memory_index', 'context_profile', 'topic_kb'],
+    keys: ['K01', 'K02', 'K03', 'K02B'],
+    steps: [
+      'Entry layer reads the Master Rulebook (K01) to lock in standards, routing, and guardrails.',
+      'Loads the compact Memory Index (K02) and role baseline (K03) so context is ready right away.',
+      'Opens the relevant Topic Knowledge Base file (K02B) only when domain details are needed.'
+    ],
+    tip: 'Result: cuts down on repeating context and keeps standards consistent across sessions and tools.'
+  },
+  deliver: {
+    badge: 'Walkthrough 2 · Formal Deliverable',
+    title: '📊 From Request to Sign-Off: SOP + Maker-Checker',
+    desc: 'Important deliverables follow a structured SOP, align with reference templates, and pass through an independent review before release.',
+    nodes: ['multi_agent_entry', 'skills_sop', 'templates_ref', 'cross_review', 'workspace_out', 'audit_log'],
+    keys: ['K04', 'K07', 'K08', 'K07B', 'K09'],
+    steps: [
+      'Triggers the matching Workflow Module / Skill (K04) and aligns tone and layout with Templates & Standards (K07).',
+      'Runs Maker-Checker Review (K08): one AI drafts while another reviews in read-only mode to verify logic and evidence.',
+      'Saves approved work to the Workspace (K07B) and logs the summary in the Daily Work Log (K09) per rules.'
+    ],
+    tip: 'Result: brings finance segregation of duties into AI workflows, helping reduce overclaims and missed details.'
+  },
+  govern: {
+    badge: 'Walkthrough 3 · Lessons Escalation',
+    title: '💡 Turning Corrections into Standing Rules',
+    desc: 'Every correction feeds back into the system so the same mistake does not keep recurring in future sessions.',
+    nodes: ['governance_rules', 'memory_index', 'topic_kb', 'lessons_log', 'audit_log'],
+    keys: ['K02', 'K02B', 'K06', 'K09'],
+    steps: [
+      'Logs the issue as "Mistake → Fix → Root Cause" in the Lessons Log and relevant topic file (K06, K02B).',
+      'Adds a one-line takeaway to the compact Memory Index (K02) so all tools see it next time.',
+      'If the same issue occurs twice, it is promoted under the rules into the Master Rulebook as a hard NEVER rule.'
+    ],
+    tip: 'Result: turns day-to-day review feedback into durable operating rules that improve consistency over time.'
+  },
+  security: {
+    badge: 'Walkthrough 4 · Data Isolation',
+    title: '🔒 Keeping Sensitive Data Local & Backups Clean',
+    desc: 'Clear separation between reusable operating assets (rules, SOPs, templates) and confidential files that must remain strictly on the local machine.',
+    nodes: ['governance_rules', 'context_profile', 'templates_ref', 'security_backup'],
+    keys: ['K10'],
+    steps: [
+      'Follows backup governance rules (K10) to inspect the exact file list and scan for keys or large files before committing.',
+      'Confidential profiles and sensitive folders stay isolated locally via .gitignore and never sync to the cloud.',
+      'Only de-identified rules, SOPs, and templates back up to a private Git repository for version history and recovery.'
+    ],
+    tip: 'Result: balances practical daily productivity with data discipline — and serves as a practical reference for team rollout.'
+  }
+};
+
+const stageWrap = document.getElementById('stageWrap');
+const svgLayer = document.getElementById('svgLayer');
+const detailPanel = document.getElementById('detailPanel');
+const cards = Array.from(document.querySelectorAll('.card'));
+const scenarioBtns = Array.from(document.querySelectorAll('.scenario-btn[data-scenario]'));
+const btnReset = document.getElementById('btnReset');
+
+let lockedNodeId = null;
+let activeScenarioId = null;
+let hoveredNodeId = null;
+const defaultSidebarHTML = detailPanel.innerHTML;
+
+function getAnchors(fromEl, toEl, stageRect) {
+  const r1 = fromEl.getBoundingClientRect();
+  const r2 = toEl.getBoundingClientRect();
+
+  const c1 = {
+    x: r1.left - stageRect.left + r1.width / 2,
+    y: r1.top - stageRect.top + r1.height / 2,
+    left: r1.left - stageRect.left,
+    right: r1.right - stageRect.left,
+    top: r1.top - stageRect.top,
+    bottom: r1.bottom - stageRect.top
+  };
+  const c2 = {
+    x: r2.left - stageRect.left + r2.width / 2,
+    y: r2.top - stageRect.top + r2.height / 2,
+    left: r2.left - stageRect.left,
+    right: r2.right - stageRect.left,
+    top: r2.top - stageRect.top,
+    bottom: r2.bottom - stageRect.top
+  };
+
+  const dx = c2.x - c1.x;
+  const dy = c2.y - c1.y;
+
+  if (Math.abs(dx) < 60) {
+    const goDown = dy >= 0;
+    const x1 = c1.x;
+    const y1 = goDown ? c1.bottom : c1.top;
+    const x2 = c2.x;
+    const y2 = goDown ? c2.top : c2.bottom;
+    const curveOffset = Math.min(48, Math.max(24, Math.abs(y2 - y1) * 0.35));
+    const side = c1.x > stageRect.width * 0.5 ? 1 : -1;
+    const cx = x1 + side * curveOffset;
+    const cy = (y1 + y2) / 2;
+    return {
+      path: `M ${x1} ${y1} Q ${cx} ${cy} ${x2} ${y2}`,
+      midX: 0.25 * x1 + 0.5 * cx + 0.25 * x2,
+      midY: 0.25 * y1 + 0.5 * cy + 0.25 * y2
+    };
+  }
+
+  const goRight = dx > 0;
+  const x1 = goRight ? c1.right : c1.left;
+  const y1 = c1.y;
+  const x2 = goRight ? c2.left : c2.right;
+  const y2 = c2.y;
+  const dist = Math.abs(x2 - x1);
+  const ctrl = Math.max(46, dist * 0.42);
+  const cx1 = goRight ? x1 + ctrl : x1 - ctrl;
+  const cx2 = goRight ? x2 - ctrl : x2 + ctrl;
+
+  const midX = 0.125 * x1 + 0.375 * cx1 + 0.375 * cx2 + 0.125 * x2;
+  const midY = 0.125 * y1 + 0.375 * y1 + 0.375 * y2 + 0.125 * y2;
+
+  return {
+    path: `M ${x1} ${y1} C ${cx1} ${y1}, ${cx2} ${y2}, ${x2} ${y2}`,
+    midX,
+    midY
+  };
+}
+
+function createSVGEl(tag, attrs) {
+  const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  return el;
+}
+
+function renderEdges(activeEdgeSet) {
+  const stageRect = stageWrap.getBoundingClientRect();
+  svgLayer.setAttribute('viewBox', `0 0 ${stageRect.width} ${stageRect.height}`);
+  svgLayer.innerHTML = '';
+
+  const defs = createSVGEl('defs', {});
+  const marker = createSVGEl('marker', {
+    id: 'arrowRed',
+    viewBox: '0 0 10 10',
+    refX: '8',
+    refY: '5',
+    markerWidth: '6.5',
+    markerHeight: '6.5',
+    orient: 'auto-start-reverse'
+  });
+  marker.appendChild(createSVGEl('path', { d: 'M 0 1 L 10 5 L 0 9 z', fill: '#EF4444' }));
+  defs.appendChild(marker);
+  svgLayer.appendChild(defs);
+
+  const hasSelection = activeEdgeSet && activeEdgeSet.size > 0;
+  const activeToDraw = [];
+
+  EDGES.forEach((edge, idx) => {
+    const fromEl = document.querySelector(`.card[data-id="${edge.from}"]`);
+    const toEl = document.querySelector(`.card[data-id="${edge.to}"]`);
+    if (!fromEl || !toEl) return;
+
+    const geom = getAnchors(fromEl, toEl, stageRect);
+    const isActive = hasSelection && activeEdgeSet.has(idx);
+
+    if (isActive) {
+      activeToDraw.push({ edge, geom });
+    } else {
+      svgLayer.appendChild(createSVGEl('path', {
+        d: geom.path,
+        class: hasSelection ? 'edge-base dimmed' : 'edge-base'
+      }));
+    }
+  });
+
+  activeToDraw.forEach(({ edge, geom }, i) => {
+    svgLayer.appendChild(createSVGEl('path', {
+      d: geom.path,
+      class: 'edge-glow-under'
+    }));
+    svgLayer.appendChild(createSVGEl('path', {
+      d: geom.path,
+      class: 'edge-active',
+      'marker-end': 'url(#arrowRed)'
+    }));
+
+    const offsetY = (i % 2 === 0 ? -1 : 1) * 4;
+    const text = edge.label;
+    const pillW = Math.max(82, text.length * 6.4 + 18);
+    const pillH = 21;
+
+    const g = createSVGEl('g', {});
+    g.appendChild(createSVGEl('rect', {
+      x: geom.midX - pillW / 2,
+      y: geom.midY - pillH / 2 + offsetY,
+      width: pillW,
+      height: pillH,
+      rx: 10.5,
+      class: 'edge-pill-rect'
+    }));
+    const t = createSVGEl('text', {
+      x: geom.midX,
+      y: geom.midY + offsetY + 0.5,
+      class: 'edge-pill-text'
+    });
+    t.textContent = text;
+    g.appendChild(t);
+    svgLayer.appendChild(g);
+  });
+}
+
+function renderSidebarForNode(nodeId) {
+  const n = NODES[nodeId];
+  if (!n) return;
+
+  const relatedEdges = EDGES.filter(e => e.from === nodeId || e.to === nodeId);
+  const relatedHTML = relatedEdges.map(e => {
+    const otherId = e.from === nodeId ? e.to : e.from;
+    const dir = e.from === nodeId ? '→ connects to' : '← receives from';
+    return `<li><span class="conn-chip">${e.key}</span>${dir} <strong>${NODES[otherId].title}</strong> (${e.label})</li>`;
+  }).join('');
+
+  detailPanel.innerHTML = `
+    <span class="panel-badge">${n.badge}</span>
+    <h2>${n.title}</h2>
+    <p class="panel-desc">${n.summary}</p>
+    <div class="info-box">
+      <div class="info-box-title">🧩 Finance / Ops Analogy</div>
+      <p>${n.analogy}</p>
+    </div>
+    <div class="info-box">
+      <div class="info-box-title">📂 Module Design</div>
+      <p style="font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#64748B;margin-bottom:6px;word-break:break-all;">${n.path}</p>
+      <ul>${n.contents.map(c => `<li>${c}</li>`).join('')}</ul>
+    </div>
+    <div class="info-box">
+      <div class="info-box-title">🔗 Linked via Yellow Key IDs</div>
+      <ul>${relatedHTML}</ul>
+    </div>
+    <div class="tip-box">💡 ${n.tip}</div>
+  `;
+}
+
+function renderSidebarForScenario(scId) {
+  const sc = SCENARIOS[scId];
+  if (!sc) return;
+  detailPanel.innerHTML = `
+    <span class="panel-badge">${sc.badge}</span>
+    <h2>${sc.title}</h2>
+    <p class="panel-desc">${sc.desc}</p>
+    <div class="info-box">
+      <div class="info-box-title">👣 Step-by-Step Flow</div>
+      <ul>${sc.steps.map(s => `<li>${s}</li>`).join('')}</ul>
+    </div>
+    <div class="tip-box">💡 ${sc.tip}</div>
+  `;
+}
+
+function clearHighlights() {
+  cards.forEach(c => {
+    c.classList.remove('dimmed', 'is-focus', 'is-connected', 'is-locked');
+    c.querySelectorAll('.key-row').forEach(k => k.classList.remove('key-highlight'));
+  });
+}
+
+function applyState() {
+  clearHighlights();
+  scenarioBtns.forEach(b => b.classList.toggle('active', b.dataset.scenario === activeScenarioId));
+
+  const targetNode = hoveredNodeId || lockedNodeId;
+  if (!targetNode && activeScenarioId) {
+    const sc = SCENARIOS[activeScenarioId];
+    const nodeSet = new Set(sc.nodes);
+    const keySet = new Set(sc.keys);
+    const activeEdges = new Set();
+
+    EDGES.forEach((e, idx) => {
+      if (nodeSet.has(e.from) && nodeSet.has(e.to) && keySet.has(e.key)) {
+        activeEdges.add(idx);
+      }
+    });
+
+    cards.forEach(c => {
+      const id = c.dataset.id;
+      if (nodeSet.has(id)) {
+        c.classList.add('is-connected');
+        c.querySelectorAll('.key-row').forEach(kr => {
+          if (keySet.has(kr.dataset.key)) kr.classList.add('key-highlight');
+        });
+      } else {
+        c.classList.add('dimmed');
+      }
+    });
+
+    renderEdges(activeEdges);
+    renderSidebarForScenario(activeScenarioId);
+    return;
+  }
+
+  if (targetNode) {
+    const activeEdges = new Set();
+    const connectedNodes = new Set([targetNode]);
+    const activeKeys = new Set();
+
+    EDGES.forEach((e, idx) => {
+      if (e.from === targetNode || e.to === targetNode) {
+        activeEdges.add(idx);
+        connectedNodes.add(e.from);
+        connectedNodes.add(e.to);
+        activeKeys.add(e.key);
+      }
+    });
+
+    cards.forEach(c => {
+      const id = c.dataset.id;
+      if (id === targetNode) {
+        c.classList.add('is-focus');
+        if (lockedNodeId === id) c.classList.add('is-locked');
+      } else if (connectedNodes.has(id)) {
+        c.classList.add('is-connected');
+      } else {
+        c.classList.add('dimmed');
+      }
+
+      if (connectedNodes.has(id)) {
+        c.querySelectorAll('.key-row').forEach(kr => {
+          if (activeKeys.has(kr.dataset.key)) kr.classList.add('key-highlight');
+        });
+      }
+    });
+
+    renderEdges(activeEdges);
+    renderSidebarForNode(targetNode);
+    return;
+  }
+
+  renderEdges(null);
+  detailPanel.innerHTML = defaultSidebarHTML;
+}
+
+cards.forEach(card => {
+  const id = card.dataset.id;
+  card.addEventListener('mouseenter', () => {
+    hoveredNodeId = id;
+    applyState();
+  });
+  card.addEventListener('mouseleave', () => {
+    hoveredNodeId = null;
+    applyState();
+  });
+  card.addEventListener('click', (ev) => {
+    ev.stopPropagation();
+    activeScenarioId = null;
+    lockedNodeId = (lockedNodeId === id) ? null : id;
+    applyState();
+  });
+});
+
+stageWrap.addEventListener('click', () => {
+  if (lockedNodeId || activeScenarioId) {
+    lockedNodeId = null;
+    activeScenarioId = null;
+    applyState();
+  }
+});
+
+scenarioBtns.forEach(btn => {
+  btn.addEventListener('click', (ev) => {
+    ev.stopPropagation();
+    const scId = btn.dataset.scenario;
+    lockedNodeId = null;
+    hoveredNodeId = null;
+    activeScenarioId = (activeScenarioId === scId) ? null : scId;
+    applyState();
+  });
+});
+
+btnReset.addEventListener('click', (ev) => {
+  ev.stopPropagation();
+  lockedNodeId = null;
+  hoveredNodeId = null;
+  activeScenarioId = null;
+  applyState();
+});
+
+window.addEventListener('resize', () => applyState());
+window.addEventListener('load', () => {
+  setTimeout(applyState, 120);
+});
+</script>
+</body>
+</html>
